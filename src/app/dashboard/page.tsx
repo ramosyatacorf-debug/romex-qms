@@ -7,6 +7,8 @@ import ModuleCard from "@/components/ModuleCard";
 import { safeGetJSON } from "@/lib/safe-storage";
 import { FileText, Microscope, Sparkles, FlaskConical } from "lucide-react";
 
+const USER_FIRST_NAME = "Rodrigo";
+
 function greeting() {
   const h = new Date().getHours();
   if (h < 12) return "Buenos días";
@@ -78,7 +80,7 @@ export default function DashboardPage() {
               className="text-[28px] sm:text-[32px] font-normal tracking-tight mb-1.5 leading-tight"
               style={{ color: "var(--md-on-surface)" }}
             >
-              {saludo}, Rodrigo
+              {saludo}, {USER_FIRST_NAME}
             </h1>
             <p
               className="text-[14px] leading-relaxed capitalize"
@@ -207,8 +209,11 @@ function StatusCard({
 }) {
   return (
     <div
-      className="p-4 rounded-2xl border bg-white flex flex-col gap-1"
-      style={{ borderColor: "color-mix(in srgb, var(--md-outline-variant) 60%, transparent)" }}
+      className="p-4 rounded-2xl border flex flex-col gap-1"
+      style={{
+        background: "var(--md-surface-container-lowest)",
+        borderColor: "color-mix(in srgb, var(--md-outline-variant) 60%, transparent)",
+      }}
     >
       <div className="flex items-center gap-2 text-[var(--md-primary)]">{icon}</div>
       <p className="text-[22px] font-semibold leading-none mt-1" style={{ color: "var(--md-on-surface)" }}>
