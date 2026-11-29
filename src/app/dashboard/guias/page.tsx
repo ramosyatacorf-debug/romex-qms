@@ -57,8 +57,8 @@ function fileToBase64(file: File): Promise<string> {
   });
 }
 
-/** Abre el PDF de forma segura usando Blob URL (evita document.write + data-URL largo). */
-function openPdf(g: Guia) {
+/** Crea un Blob PDF de forma segura a partir del data-URL / base64. */
+function guiaToPdfBlob(g: Guia): Blob | null {
   try {
     const base64 = g.fileData.split(",")[1] || g.fileData;
     const byteCharacters = atob(base64);
@@ -67,19 +67,44 @@ function openPdf(g: Guia) {
       byteNumbers[i] = byteCharacters.charCodeAt(i);
     }
     const byteArray = new Uint8Array(byteNumbers);
-    const blob = new Blob([byteArray], { type: "application/pdf" });
-    const url = URL.createObjectURL(blob);
-    const win = window.open(url, "_blank", "noopener,noreferrer");
-    if (win) {
-      // Liberar el object URL después de un tiempo razonable
-      setTimeout(() => URL.revokeObjectURL(url), 60_000);
-    } else {
-      URL.revokeObjectURL(url);
-      alert("No se pudo abrir el visor. Permite ventanas emergentes para este sitio.");
-    }
+    return new Blob([byteArray], { type: "application/pdf" });
   } catch {
-    alert("No se pudo visualizar el PDF. El archivo puede estar dañado.");
+    return null;
   }
+}
+
+/** Abre el PDF de forma segura usando Blob URL (evita document.write + data-URL largo). */
+function openPdf(g: Guia) {
+  const blob = guiaToPdfBlob(g);
+  if (!blob) {
+    alert("No se pudo visualizar el PDF. El archivo puede estar dañado.");
+    return;
+  }
+  const url = URL.createObjectURL(blob);
+  const win = window.open(url, "_blank", "noopener,noreferrer");
+  if (win) {
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  } else {
+    URL.revokeObjectURL(url);
+    alert("No se pudo abrir el visor. Permite ventanas emergentes para este sitio.");
+  }
+}
+
+/** Descarga el PDF de forma segura. */
+function downloadPdf(g: Guia) {
+  const blob = guiaToPdfBlob(g);
+  if (!blob) {
+    alert("No se pudo descargar el PDF. El archivo puede estar dañado.");
+    return;
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = g.fileName || `guia-${g.numeroGuia || "remision"}.pdf`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export default function GuiasPage() {
@@ -138,6 +163,10 @@ export default function GuiasPage() {
   async function handleUpload(e: FormEvent) {
     e.preventDefault();
     if (!file || !numero.trim() || !fecha) return;
+    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+      setSaveError("Solo se permiten archivos PDF.");
+      return;
+    }
     setUploading(true);
     setSaveError("");
     try {
@@ -325,6 +354,9 @@ export default function GuiasPage() {
                   <button type="button" onClick={() => openPdf(g)} title="Ver PDF" className="p-2 rounded-full hover:bg-[var(--md-surface-container)]">
                     <Eye size={16} />
                   </button>
+                  <button type="button" onClick={() => downloadPdf(g)} title="Descargar PDF" className="p-2 rounded-full hover:bg-[var(--md-surface-container)]">
+                    <Download size={16} />
+                  </button>
                   <button type="button" onClick={() => handleDelete(g.id)} title="Eliminar" className="p-2 rounded-full hover:bg-red-50 text-red-600">
                     <Trash2 size={16} />
                   </button>
@@ -366,7 +398,18 @@ export default function GuiasPage() {
                 <input type="number" value={kilos} onChange={(e) => setKilos(e.target.value)} placeholder="Kilos" className="md-field w-full" />
               </div>
               <input required type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} className="md-field w-full" />
-              <input required type="file" accept="application/pdf" onChange={(e) => setFile(e.target.files?.[0] || null)} className="block w-full text-[13px]" />
+              <div>
+                <label className="block text-[12px] font-medium mb-1.5" style={{ color: "var(--md-on-surface-variant)" }}>
+                  Archivo PDF
+                </label>
+                <input
+                  required
+                  type="file"
+                  accept="application/pdf,.pdf"
+                  onChange={(e) => setFile(e.target.files?.[0] || null)}
+                  className="block w-full text-[13px] file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-[13px] file:font-medium file:bg-[var(--md-primary)] file:text-white hover:file:brightness-105"
+                />
+              </div>
               <button type="submit" disabled={uploading} className="md-btn-filled w-full">
                 {uploading ? "Guardando..." : "Guardar guía"}
               </button>
