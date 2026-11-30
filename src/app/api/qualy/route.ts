@@ -10,6 +10,7 @@ const MAX_MESSAGE_LENGTH = 2000;
 const rateMap = new Map<string, { count: number; resetAt: number }>();
 const RATE_LIMIT = 30;
 const RATE_WINDOW_MS = 60_000;
+let lastCleanup = 0;
 
 function clientKey(req: NextRequest) {
   return (
@@ -24,11 +25,15 @@ function cleanupRateMap() {
   for (const [key, entry] of rateMap.entries()) {
     if (now > entry.resetAt) rateMap.delete(key);
   }
+  lastCleanup = now;
 }
 
 function checkRateLimit(key: string): boolean {
   const now = Date.now();
-  if (rateMap.size > 200) cleanupRateMap();
+  // Limpieza periódica (cada 30s) o si el mapa crece
+  if (now - lastCleanup > 30_000 || rateMap.size > 100) {
+    cleanupRateMap();
+  }
   const entry = rateMap.get(key);
   if (!entry || now > entry.resetAt) {
     rateMap.set(key, { count: 1, resetAt: now + RATE_WINDOW_MS });
