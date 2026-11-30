@@ -35,42 +35,55 @@ export default function DashboardPage() {
   const [fqCount, setFqCount] = useState(0);
   const [qualyMode, setQualyMode] = useState<string>("Local");
 
+  // Contadores + Qualy DESPUÉS del primer paint (UI instantánea)
   useEffect(() => {
-    const guias = safeGetJSON<unknown[]>("romex_guias_remision", []);
-    setGuiasCount(Array.isArray(guias) ? guias.length : 0);
+    let cancelled = false;
+    const id = requestAnimationFrame(() => {
+      setTimeout(() => {
+        if (cancelled) return;
 
-    const keys = [
-      "romex_enterobacterias",
-      "romex_ambientes",
-      "romex_sshh",
-      "romex_plagas",
-      "romex_almacenes",
-      "romex_monitoreo",
-    ];
-    let total = 0;
-    for (const k of keys) {
-      const arr = safeGetJSON<unknown[]>(k, []);
-      if (Array.isArray(arr)) total += arr.length;
-    }
-    setMicroCount(total);
+        const guias = safeGetJSON<unknown[]>("romex_guias_remision", []);
+        setGuiasCount(Array.isArray(guias) ? guias.length : 0);
 
-    const fq = safeGetJSON<unknown[]>("romex_fisico_quimico", []);
-    setFqCount(Array.isArray(fq) ? fq.length : 0);
+        const keys = [
+          "romex_enterobacterias",
+          "romex_ambientes",
+          "romex_sshh",
+          "romex_plagas",
+          "romex_almacenes",
+          "romex_monitoreo",
+        ];
+        let total = 0;
+        for (const k of keys) {
+          const arr = safeGetJSON<unknown[]>(k, []);
+          if (Array.isArray(arr)) total += arr.length;
+        }
+        setMicroCount(total);
 
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 5000);
+        const fq = safeGetJSON<unknown[]>("romex_fisico_quimico", []);
+        setFqCount(Array.isArray(fq) ? fq.length : 0);
 
-    fetch("/api/qualy", { signal: controller.signal })
-      .then((r) => {
-        if (!r.ok) throw new Error("bad status");
-        return r.json();
-      })
-      .then((d) => {
-        if (d?.mode === "azure") setQualyMode("Azure");
-        else setQualyMode("Local");
-      })
-      .catch(() => setQualyMode("Local"))
-      .finally(() => clearTimeout(timeout));
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 2500);
+
+        fetch("/api/qualy", { signal: controller.signal })
+          .then((r) => {
+            if (!r.ok) throw new Error("bad status");
+            return r.json();
+          })
+          .then((d) => {
+            if (!cancelled && d?.mode === "azure") setQualyMode("Azure");
+          })
+          .catch(() => {
+            /* Local por defecto */
+          })
+          .finally(() => clearTimeout(timeout));
+      }, 0);
+    });
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(id);
+    };
   }, []);
 
   return (
@@ -114,30 +127,15 @@ export default function DashboardPage() {
               Estado del ecosistema
             </h2>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <StatusCard
-                icon={<Microscope size={18} />}
-                label="Registros Micro"
-                value={microCount}
-                hint="en este dispositivo"
-              />
-              <StatusCard
-                icon={<FileText size={18} />}
-                label="Guías de remisión"
-                value={guiasCount}
-                hint="archivos PDF"
-              />
+              <StatusCard icon={<Microscope size={18} />} label="Registros Micro" value={microCount} hint="en este dispositivo" />
+              <StatusCard icon={<FileText size={18} />} label="Guías de remisión" value={guiasCount} hint="archivos PDF" />
               <StatusCard
                 icon={<Sparkles size={18} />}
                 label="Qualy AI"
                 value={qualyMode}
                 hint={qualyMode === "Azure" ? "Azure OpenAI" : "sin Azure configurado"}
               />
-              <StatusCard
-                icon={<FlaskConical size={18} />}
-                label="Físico Químico"
-                value={fqCount}
-                hint="ensayos registrados"
-              />
+              <StatusCard icon={<FlaskConical size={18} />} label="Físico Químico" value={fqCount} hint="ensayos registrados" />
             </div>
           </section>
 
