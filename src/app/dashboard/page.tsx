@@ -53,14 +53,21 @@ export default function DashboardPage() {
     }
     setMicroCount(total);
 
-    // Modo real de Qualy
-    fetch("/api/qualy")
-      .then((r) => r.json())
+    // Modo real de Qualy con timeout para evitar cuelgues
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 5000);
+
+    fetch("/api/qualy", { signal: controller.signal })
+      .then((r) => {
+        if (!r.ok) throw new Error("bad status");
+        return r.json();
+      })
       .then((d) => {
         if (d?.mode === "azure") setQualyMode("Azure");
         else setQualyMode("Local");
       })
-      .catch(() => setQualyMode("Local"));
+      .catch(() => setQualyMode("Local"))
+      .finally(() => clearTimeout(timeout));
   }, []);
 
   return (
