@@ -15,8 +15,20 @@ const KEY_TO_TITLE: Record<string, string> = Object.fromEntries(
 );
 
 async function fetchSeedArray(storageKey: string): Promise<unknown[]> {
-  const gzUrl = `/data/fq/${storageKey}.json.gz`;
   const plainUrl = `/data/fq/${storageKey}.json`;
+  const gzUrl = `/data/fq/${storageKey}.json.gz`;
+
+  const tryPlain = async () => {
+    const res = await fetch(plainUrl, { cache: "no-store" });
+    if (!res.ok) throw new Error(`No encontrado (${res.status})`);
+    const text = await res.text();
+    if (!text || text.trim() === "PLACEHOLDER" || text.trim().startsWith("<!")) {
+      throw new Error("Archivo seed inválido");
+    }
+    const data = JSON.parse(text) as unknown;
+    if (!Array.isArray(data)) throw new Error("JSON no es un arreglo");
+    return data;
+  };
 
   const tryGz = async () => {
     const res = await fetch(gzUrl, { cache: "no-store" });
@@ -26,19 +38,19 @@ async function fetchSeedArray(storageKey: string): Promise<unknown[]> {
     }
     const stream = res.body!.pipeThrough(new DecompressionStream("gzip"));
     const text = await new Response(stream).text();
-    return JSON.parse(text) as unknown[];
-  };
-
-  const tryPlain = async () => {
-    const res = await fetch(plainUrl, { cache: "no-store" });
-    if (!res.ok) throw new Error(`json ${res.status}`);
-    return (await res.json()) as unknown[];
+    const data = JSON.parse(text) as unknown;
+    if (!Array.isArray(data)) throw new Error("JSON.gz no es un arreglo");
+    return data;
   };
 
   try {
-    return await tryGz();
-  } catch {
     return await tryPlain();
+  } catch (plainErr) {
+    try {
+      return await tryGz();
+    } catch {
+      throw plainErr instanceof Error ? plainErr : new Error("No se pudo cargar seed");
+    }
   }
 }
 
@@ -55,9 +67,6 @@ export async function importFqStorageKey(
       }
     }
     const data = await fetchSeedArray(storageKey);
-    if (!Array.isArray(data)) {
-      return { key: storageKey, title, ok: false, count: 0, error: "JSON inválido" };
-    }
     const saved = safeSetJSON(storageKey, data);
     if (!saved.ok) {
       return {
