@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import {
@@ -23,8 +23,11 @@ import {
   LineChart,
   Percent,
   Gauge,
+  Download,
+  Loader2,
 } from "lucide-react";
 import { FQ_MODULES } from "@/lib/fq-modules";
+import { importAllFqData, type ImportResult } from "@/lib/fq-import";
 
 const ICONS: Record<string, ReactNode> = {
   "torta-trozada": <Beaker size={26} strokeWidth={1.6} />,
@@ -64,6 +67,8 @@ function useClock() {
 export default function FisicoQuimicoHubPage() {
   const now = useClock();
   const [toast, setToast] = useState("");
+  const [importing, setImporting] = useState(false);
+  const [importLog, setImportLog] = useState<ImportResult[] | null>(null);
   const fecha = now.toLocaleDateString("es-PE", { day: "2-digit", month: "long", year: "numeric" });
   const hora = now.toLocaleTimeString("es-PE", {
     hour: "2-digit",
@@ -80,6 +85,38 @@ export default function FisicoQuimicoHubPage() {
   const scrollToModules = () => {
     document.getElementById("modulos-fq")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
+
+  const handleImport = useCallback(
+    async (mode: "replace" | "skip-if-has-data") => {
+      if (importing) return;
+      if (mode === "replace") {
+        const ok = confirm(
+          "Esto cargará los datos del Excel 2026 en todos los módulos.\n\nSi ya hay registros, se reemplazarán. ¿Continuar?"
+        );
+        if (!ok) return;
+      }
+      setImporting(true);
+      setImportLog(null);
+      try {
+        const results = await importAllFqData(mode);
+        setImportLog(results);
+        const total = results.reduce((s, r) => s + (r.ok ? r.count : 0), 0);
+        const fails = results.filter((r) => !r.ok);
+        if (fails.length === 0) {
+          setToast(`Datos cargados: ${total.toLocaleString()} registros en ${results.length} módulos.`);
+        } else {
+          setToast(`Carga parcial: ${total.toLocaleString()} ok, ${fails.length} con error.`);
+        }
+        setTimeout(() => setToast(""), 4500);
+      } catch {
+        setToast("No se pudo importar. Revisa la conexión.");
+        setTimeout(() => setToast(""), 3500);
+      } finally {
+        setImporting(false);
+      }
+    },
+    [importing]
+  );
 
   return (
     <div className="min-h-screen flex bg-[#eef3fb]">
@@ -146,12 +183,50 @@ export default function FisicoQuimicoHubPage() {
           </div>
 
           <div className="relative max-w-5xl">
-            <h2 className="text-[22px] sm:text-[26px] font-bold text-[#1e3a8a] tracking-tight mb-1.5">
-              Sistema de Análisis Físico Químico
-            </h2>
-            <p className="text-[14px] text-slate-500 mb-8">
-              Cada hoja del registro RRF es un módulo independiente. Seleccione el que desea gestionar:
-            </p>
+            <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
+              <div>
+                <h2 className="text-[22px] sm:text-[26px] font-bold text-[#1e3a8a] tracking-tight mb-1.5">
+                  Sistema de Análisis Físico Químico
+                </h2>
+                <p className="text-[14px] text-slate-500 max-w-xl">
+                  Cada hoja del registro RRF es un módulo independiente. Carga los datos del Excel 2026 y selecciona el módulo a gestionar.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2 shrink-0">
+                <button
+                  type="button"
+                  disabled={importing}
+                  onClick={() => handleImport("skip-if-has-data")}
+                  className="inline-flex items-center gap-2 h-10 px-4 rounded-full border border-violet-200 bg-white text-violet-700 text-[13px] font-medium hover:bg-violet-50 disabled:opacity-60"
+                >
+                  {importing ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />}
+                  Completar vacíos
+                </button>
+                <button
+                  type="button"
+                  disabled={importing}
+                  onClick={() => handleImport("replace")}
+                  className="inline-flex items-center gap-2 h-10 px-4 rounded-full bg-violet-600 hover:bg-violet-700 text-white text-[13px] font-medium disabled:opacity-60"
+                >
+                  {importing ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />}
+                  Cargar Excel 2026
+                </button>
+              </div>
+            </div>
+
+            {importLog && (
+              <div className="mb-6 p-4 rounded-2xl border border-slate-200 bg-white text-[12.5px]">
+                <p className="font-semibold text-slate-800 mb-2">Resultado de la importación</p>
+                <ul className="space-y-1 max-h-40 overflow-y-auto">
+                  {importLog.map((r) => (
+                    <li key={r.key} className={r.ok ? "text-slate-600" : "text-red-600"}>
+                      {r.ok ? "✓" : "✗"} {r.title}: {r.count.toLocaleString()}
+                      {r.error ? ` — ${r.error}` : ""}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             <div id="modulos-fq" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
               {FQ_MODULES.map((m, i) => {
@@ -195,7 +270,10 @@ export default function FisicoQuimicoHubPage() {
       </div>
 
       {toast && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full text-[13px] font-medium shadow-lg bg-slate-800 text-white" role="status">
+        <div
+          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full text-[13px] font-medium shadow-lg bg-slate-800 text-white max-w-[90vw] text-center"
+          role="status"
+        >
           {toast}
         </div>
       )}
