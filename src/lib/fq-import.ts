@@ -14,7 +14,34 @@ const KEY_TO_TITLE: Record<string, string> = Object.fromEntries(
   FQ_MODULES.map((m) => [m.storageKey, m.title])
 );
 
-/** Carga un módulo desde /data/fq/{storageKey}.json */
+async function fetchSeedArray(storageKey: string): Promise<unknown[]> {
+  const gzUrl = `/data/fq/${storageKey}.json.gz`;
+  const plainUrl = `/data/fq/${storageKey}.json`;
+
+  const tryGz = async () => {
+    const res = await fetch(gzUrl, { cache: "no-store" });
+    if (!res.ok) throw new Error(`gz ${res.status}`);
+    if (typeof DecompressionStream === "undefined") {
+      throw new Error("no DecompressionStream");
+    }
+    const stream = res.body!.pipeThrough(new DecompressionStream("gzip"));
+    const text = await new Response(stream).text();
+    return JSON.parse(text) as unknown[];
+  };
+
+  const tryPlain = async () => {
+    const res = await fetch(plainUrl, { cache: "no-store" });
+    if (!res.ok) throw new Error(`json ${res.status}`);
+    return (await res.json()) as unknown[];
+  };
+
+  try {
+    return await tryGz();
+  } catch {
+    return await tryPlain();
+  }
+}
+
 export async function importFqStorageKey(
   storageKey: string,
   mode: "replace" | "skip-if-has-data" = "replace"
@@ -27,11 +54,7 @@ export async function importFqStorageKey(
         return { key: storageKey, title, ok: true, count: existing.length, error: "ya tenía datos (omitido)" };
       }
     }
-    const res = await fetch(`/data/fq/${storageKey}.json`, { cache: "no-store" });
-    if (!res.ok) {
-      return { key: storageKey, title, ok: false, count: 0, error: `HTTP ${res.status}` };
-    }
-    const data = await res.json();
+    const data = await fetchSeedArray(storageKey);
     if (!Array.isArray(data)) {
       return { key: storageKey, title, ok: false, count: 0, error: "JSON inválido" };
     }
@@ -57,7 +80,6 @@ export async function importFqStorageKey(
   }
 }
 
-/** Importa todos los módulos FQ (lab + registro prensas) */
 export async function importAllFqData(
   mode: "replace" | "skip-if-has-data" = "replace"
 ): Promise<ImportResult[]> {
