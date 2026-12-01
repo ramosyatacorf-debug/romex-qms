@@ -5,7 +5,8 @@ import type { ReactNode } from "react";
 import Sidebar from "@/components/Sidebar";
 import ModuleCard from "@/components/ModuleCard";
 import { safeGetJSON } from "@/lib/safe-storage";
-import { FileText, Microscope, Sparkles, FlaskConical, Gauge } from "lucide-react";
+import { FileText, Microscope, Sparkles, FlaskConical } from "lucide-react";
+import { FQ_MODULES } from "@/lib/fq-modules";
 
 const USER_FIRST_NAME = "Rodrigo";
 
@@ -33,7 +34,6 @@ export default function DashboardPage() {
   const [guiasCount, setGuiasCount] = useState(0);
   const [microCount, setMicroCount] = useState(0);
   const [fqCount, setFqCount] = useState(0);
-  const [prensasCount, setPrensasCount] = useState(0);
   const [qualyMode, setQualyMode] = useState<string>("Local");
 
   useEffect(() => {
@@ -60,11 +60,14 @@ export default function DashboardPage() {
         }
         setMicroCount(total);
 
-        const fq = safeGetJSON<unknown[]>("romex_fisico_quimico", []);
-        setFqCount(Array.isArray(fq) ? fq.length : 0);
-
-        const pr = safeGetJSON<unknown[]>("romex_registro_prensas", []);
-        setPrensasCount(Array.isArray(pr) ? pr.length : 0);
+        let fqTotal = 0;
+        for (const m of FQ_MODULES) {
+          const arr = safeGetJSON<unknown[]>(m.storageKey, []);
+          if (Array.isArray(arr)) fqTotal += arr.length;
+        }
+        const legacy = safeGetJSON<unknown[]>("romex_fisico_quimico", []);
+        if (Array.isArray(legacy)) fqTotal += legacy.length;
+        setFqCount(fqTotal);
 
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 2500);
@@ -112,12 +115,11 @@ export default function DashboardPage() {
             <h2 className="text-[12px] font-medium uppercase tracking-[0.08em] mb-4" style={{ color: "var(--md-on-surface-variant)" }}>
               Estado del ecosistema
             </h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <StatusCard icon={<Microscope size={18} />} label="Registros Micro" value={microCount} hint="en este dispositivo" />
               <StatusCard icon={<FileText size={18} />} label="Guías de remisión" value={guiasCount} hint="archivos PDF" />
               <StatusCard icon={<Sparkles size={18} />} label="Qualy AI" value={qualyMode} hint={qualyMode === "Azure" ? "Azure OpenAI" : "sin Azure configurado"} />
-              <StatusCard icon={<FlaskConical size={18} />} label="Físico Químico" value={fqCount} hint="ensayos registrados" />
-              <StatusCard icon={<Gauge size={18} />} label="Prensas" value={prensasCount} hint="torta disco" />
+              <StatusCard icon={<FlaskConical size={18} />} label="Físico Químico" value={fqCount} hint={`${FQ_MODULES.length} módulos`} />
             </div>
           </section>
 
@@ -126,14 +128,13 @@ export default function DashboardPage() {
               <h2 className="text-[12px] font-medium uppercase tracking-[0.08em]" style={{ color: "var(--md-on-surface-variant)" }}>
                 Sistemas
               </h2>
-              <span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>5 activos</span>
+              <span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>4 activos</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 max-w-5xl">
               <ModuleCard number="01" title="Microbiología" description="Registros diarios del laboratorio: ambientes, higiene, plagas, almacenes y monitoreo" href="/dashboard/microbiologia" icon="microscope" status="ready" newWindow />
               <ModuleCard number="02" title="Gestión de Guías" description="Archivo de guías de remisión de cacao organizadas por año y mes" href="/dashboard/guias" icon="folder" status="ready" newWindow />
               <ModuleCard number="03" title="Qualy AI" description="Asistente del laboratorio para consultas rápidas del ecosistema" href="/dashboard/qualy-ai" icon="ai" status="ready" />
-              <ModuleCard number="04" title="Físico Químico" description="Ensayos físico-químicos: humedad, pH, grasa, ceniza y liberación de lotes" href="/dashboard/fisico-quimico" icon="flask" status="ready" newWindow />
-              <ModuleCard number="05" title="Registro de Prensas" description="Torta Disco: control por BigBag y prensa (1–3), % grasa, ceniza y liberación" href="/dashboard/prensas" icon="press" status="ready" newWindow />
+              <ModuleCard number="04" title="Físico Químico" description="Análisis por producto (Excel RRF) y Registro de Prensas Torta Disco — todo en un solo sistema" href="/dashboard/fisico-quimico" icon="flask" status="ready" newWindow />
             </div>
           </section>
         </div>
