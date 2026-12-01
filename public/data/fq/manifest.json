@@ -1,0 +1,12 @@
+{
+  "romex_fq_torta_trozada": {"file": "/data/fq/romex_fq_torta_trozada.json", "count": 800},
+  "romex_fq_torta_alcalina": {"file": "/data/fq/romex_fq_torta_alcalina.json", "count": 600},
+  "romex_fq_cocoa": {"file": "/data/fq/romex_fq_cocoa.json", "count": 485},
+  "romex_fq_manteca": {"file": "/data/fq/romex_fq_manteca.json", "count": 600},
+  "romex_fq_licor": {"file": "/data/fq/romex_fq_licor.json", "count": 52},
+  "romex_fq_validacion_licor": {"file": "/data/fq/romex_fq_validacion_licor.json", "count": 42},
+  "romex_fq_grasa_nirs": {"file": "/data/fq/romex_fq_grasa_nirs.json", "count": 100},
+  "romex_fq_grasa_pt": {"file": "/data/fq/romex_fq_grasa_pt.json", "count": 600},
+  "romex_fq_prensa": {"file": "/data/fq/romex_fq_prensa.json", "count": 500},
+  "romex_registro_prensas": {"file": "/data/fq/romex_registro_prensas.json", "count": 800}
+}
