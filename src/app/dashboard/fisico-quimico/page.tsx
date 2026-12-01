@@ -22,6 +22,7 @@ import {
   ClipboardCheck,
   LineChart,
   Percent,
+  Gauge,
 } from "lucide-react";
 import { FQ_MODULES } from "@/lib/fq-modules";
 
@@ -32,6 +33,7 @@ const ICONS: Record<string, ReactNode> = {
   manteca: <Droplets size={26} strokeWidth={1.6} />,
   licor: <Beaker size={26} strokeWidth={1.6} />,
   prensa: <Disc3 size={26} strokeWidth={1.6} />,
+  "registro-prensas": <Gauge size={26} strokeWidth={1.6} />,
   "validacion-licor": <ClipboardCheck size={26} strokeWidth={1.6} />,
   "grasa-nirs": <LineChart size={26} strokeWidth={1.6} />,
   "grasa-pt": <Percent size={26} strokeWidth={1.6} />,
@@ -44,6 +46,7 @@ const COLORS: Record<string, { bg: string; color: string; arrow: string }> = {
   manteca: { bg: "bg-yellow-100", color: "text-yellow-700", arrow: "bg-yellow-500" },
   licor: { bg: "bg-rose-100", color: "text-rose-600", arrow: "bg-rose-500" },
   prensa: { bg: "bg-sky-100", color: "text-sky-600", arrow: "bg-sky-500" },
+  "registro-prensas": { bg: "bg-blue-100", color: "text-blue-700", arrow: "bg-blue-600" },
   "validacion-licor": { bg: "bg-emerald-100", color: "text-emerald-600", arrow: "bg-emerald-500" },
   "grasa-nirs": { bg: "bg-cyan-100", color: "text-cyan-700", arrow: "bg-cyan-500" },
   "grasa-pt": { bg: "bg-teal-100", color: "text-teal-700", arrow: "bg-teal-500" },
@@ -123,7 +126,7 @@ export default function FisicoQuimicoHubPage() {
             <h1 className="text-[22px] sm:text-[24px] font-bold text-[#1e3a8a] tracking-tight leading-none">Físico Químico</h1>
           </div>
           <div className="hidden lg:flex items-center gap-5 text-[12.5px] text-slate-500">
-            <span className="text-slate-400">Análisis por producto · RRF</span>
+            <span className="text-slate-400">Análisis y control por producto</span>
             <span className="h-4 w-px bg-slate-200" />
             <span className="inline-flex items-center gap-1.5">
               <CalendarDays size={14} className="text-slate-400" />
@@ -147,14 +150,15 @@ export default function FisicoQuimicoHubPage() {
               Sistema de Análisis Físico Químico
             </h2>
             <p className="text-[14px] text-slate-500 mb-8">
-              Cada producto es un módulo independiente. Seleccione el que desea gestionar:
+              Cada hoja del registro RRF es un módulo independiente. Seleccione el que desea gestionar:
             </p>
 
             <div id="modulos-fq" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
               {FQ_MODULES.map((m, i) => {
                 const c = COLORS[m.slug] || COLORS["torta-trozada"];
+                const href = `/dashboard/fisico-quimico/${m.slug}`;
                 return (
-                  <Link key={m.slug} href={`/dashboard/fisico-quimico/${m.slug}`} className="block">
+                  <Link key={m.slug} href={href} className="block">
                     <div className="group relative bg-white rounded-2xl border border-slate-100 p-5 min-h-[118px] transition-all duration-200 hover:shadow-[0_8px_30px_rgba(30,58,138,0.08)] hover:border-slate-200 cursor-pointer">
                       <div className="flex items-start gap-4">
                         <div className={`w-14 h-14 rounded-2xl ${c.bg} ${c.color} flex items-center justify-center shrink-0`}>
@@ -178,10 +182,6 @@ export default function FisicoQuimicoHubPage() {
                 );
               })}
             </div>
-
-            <p className="mt-8 text-[12.5px] text-slate-400 max-w-xl">
-              El <strong className="font-medium text-slate-500">Registro de Prensas</strong> (control productivo por BigBag y máquina) es un sistema aparte en el portal.
-            </p>
           </div>
         </main>
 
