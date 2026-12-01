@@ -118,7 +118,6 @@ export default function GuiasPage() {
   const [selected, setSelected] = useState<Guia | null>(null);
   const [saveError, setSaveError] = useState("");
 
-  // Form upload
   const [numero, setNumero] = useState("");
   const [zona, setZona] = useState("");
   const [sacos, setSacos] = useState("");
@@ -212,6 +211,11 @@ export default function GuiasPage() {
     setGuias(next);
     if (selected?.id === id) setSelected(null);
   }
+
+  const showList =
+    vista === "inicio" ||
+    vista === "buscar" ||
+    (vista === "carpetas" && anioSel != null && mesSel != null);
 
   return (
     <div className="min-h-screen" style={{ background: "var(--md-surface)" }}>
@@ -329,7 +333,7 @@ export default function GuiasPage() {
           </div>
         )}
 
-        {(vista !== "carpetas" || (anioSel != null && mesSel != null) || vista === "buscar") && (
+        {showList && (
           <div className="space-y-2">
             {guiasFiltradas.length === 0 ? (
               <p className="text-[14px] py-8 text-center" style={{ color: "var(--md-on-surface-variant)" }}>
