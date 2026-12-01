@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import Sidebar from "@/components/Sidebar";
 import ModuleCard from "@/components/ModuleCard";
 import { safeGetJSON } from "@/lib/safe-storage";
-import { FileText, Microscope, Sparkles, FlaskConical } from "lucide-react";
+import { FileText, Microscope, Sparkles, FlaskConical, Gauge } from "lucide-react";
 
 const USER_FIRST_NAME = "Rodrigo";
 
@@ -33,9 +33,9 @@ export default function DashboardPage() {
   const [guiasCount, setGuiasCount] = useState(0);
   const [microCount, setMicroCount] = useState(0);
   const [fqCount, setFqCount] = useState(0);
+  const [prensasCount, setPrensasCount] = useState(0);
   const [qualyMode, setQualyMode] = useState<string>("Local");
 
-  // Contadores + Qualy DESPUÉS del primer paint (UI instantánea)
   useEffect(() => {
     let cancelled = false;
     const id = requestAnimationFrame(() => {
@@ -63,6 +63,9 @@ export default function DashboardPage() {
         const fq = safeGetJSON<unknown[]>("romex_fisico_quimico", []);
         setFqCount(Array.isArray(fq) ? fq.length : 0);
 
+        const pr = safeGetJSON<unknown[]>("romex_registro_prensas", []);
+        setPrensasCount(Array.isArray(pr) ? pr.length : 0);
+
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 2500);
 
@@ -74,9 +77,7 @@ export default function DashboardPage() {
           .then((d) => {
             if (!cancelled && d?.mode === "azure") setQualyMode("Azure");
           })
-          .catch(() => {
-            /* Local por defecto */
-          })
+          .catch(() => {})
           .finally(() => clearTimeout(timeout));
       }, 0);
     });
@@ -93,111 +94,51 @@ export default function DashboardPage() {
       <main className="flex-1 flex flex-col min-w-0">
         <div className="flex-1 px-6 py-8 md:px-10 md:py-10">
           <header className="mb-8 max-w-3xl">
-            <p
-              className="text-[11px] font-medium tracking-[0.08em] uppercase mb-2"
-              style={{ color: "var(--md-on-surface-variant)" }}
-            >
+            <p className="text-[11px] font-medium tracking-[0.08em] uppercase mb-2" style={{ color: "var(--md-on-surface-variant)" }}>
               Portal del ecosistema
             </p>
-            <h1
-              className="text-[28px] sm:text-[32px] font-normal tracking-tight mb-1.5 leading-tight"
-              style={{ color: "var(--md-on-surface)" }}
-            >
+            <h1 className="text-[28px] sm:text-[32px] font-normal tracking-tight mb-1.5 leading-tight" style={{ color: "var(--md-on-surface)" }}>
               {saludo}, {USER_FIRST_NAME}
             </h1>
-            <p
-              className="text-[14px] leading-relaxed capitalize"
-              style={{ color: "var(--md-on-surface-variant)" }}
-            >
+            <p className="text-[14px] leading-relaxed capitalize" style={{ color: "var(--md-on-surface-variant)" }}>
               {fecha}
             </p>
-            <p
-              className="text-[14px] leading-relaxed mt-3 max-w-xl"
-              style={{ color: "var(--md-on-surface-variant)" }}
-            >
+            <p className="text-[14px] leading-relaxed mt-3 max-w-xl" style={{ color: "var(--md-on-surface-variant)" }}>
               Elige un sistema. Cada uno se abre de forma independiente con su propia interfaz.
             </p>
           </header>
 
           <section className="mb-10 max-w-5xl">
-            <h2
-              className="text-[12px] font-medium uppercase tracking-[0.08em] mb-4"
-              style={{ color: "var(--md-on-surface-variant)" }}
-            >
+            <h2 className="text-[12px] font-medium uppercase tracking-[0.08em] mb-4" style={{ color: "var(--md-on-surface-variant)" }}>
               Estado del ecosistema
             </h2>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
               <StatusCard icon={<Microscope size={18} />} label="Registros Micro" value={microCount} hint="en este dispositivo" />
               <StatusCard icon={<FileText size={18} />} label="Guías de remisión" value={guiasCount} hint="archivos PDF" />
-              <StatusCard
-                icon={<Sparkles size={18} />}
-                label="Qualy AI"
-                value={qualyMode}
-                hint={qualyMode === "Azure" ? "Azure OpenAI" : "sin Azure configurado"}
-              />
+              <StatusCard icon={<Sparkles size={18} />} label="Qualy AI" value={qualyMode} hint={qualyMode === "Azure" ? "Azure OpenAI" : "sin Azure configurado"} />
               <StatusCard icon={<FlaskConical size={18} />} label="Físico Químico" value={fqCount} hint="ensayos registrados" />
+              <StatusCard icon={<Gauge size={18} />} label="Prensas" value={prensasCount} hint="torta disco" />
             </div>
           </section>
 
           <section>
             <div className="flex items-center justify-between gap-3 mb-4">
-              <h2
-                className="text-[12px] font-medium uppercase tracking-[0.08em]"
-                style={{ color: "var(--md-on-surface-variant)" }}
-              >
+              <h2 className="text-[12px] font-medium uppercase tracking-[0.08em]" style={{ color: "var(--md-on-surface-variant)" }}>
                 Sistemas
               </h2>
-              <span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>
-                4 activos
-              </span>
+              <span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>5 activos</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 max-w-5xl">
-              <ModuleCard
-                number="01"
-                title="Microbiología"
-                description="Registros diarios del laboratorio: ambientes, higiene, plagas, almacenes y monitoreo"
-                href="/dashboard/microbiologia"
-                icon="microscope"
-                status="ready"
-                newWindow
-              />
-              <ModuleCard
-                number="02"
-                title="Gestión de Guías"
-                description="Archivo de guías de remisión de cacao organizadas por año y mes"
-                href="/dashboard/guias"
-                icon="folder"
-                status="ready"
-                newWindow
-              />
-              <ModuleCard
-                number="03"
-                title="Qualy AI"
-                description="Asistente del laboratorio para consultas rápidas del ecosistema"
-                href="/dashboard/qualy-ai"
-                icon="ai"
-                status="ready"
-              />
-              <ModuleCard
-                number="04"
-                title="Físico Químico"
-                description="Ensayos físico-químicos: humedad, pH, grasa, ceniza y liberación de lotes"
-                href="/dashboard/fisico-quimico"
-                icon="flask"
-                status="ready"
-                newWindow
-              />
+              <ModuleCard number="01" title="Microbiología" description="Registros diarios del laboratorio: ambientes, higiene, plagas, almacenes y monitoreo" href="/dashboard/microbiologia" icon="microscope" status="ready" newWindow />
+              <ModuleCard number="02" title="Gestión de Guías" description="Archivo de guías de remisión de cacao organizadas por año y mes" href="/dashboard/guias" icon="folder" status="ready" newWindow />
+              <ModuleCard number="03" title="Qualy AI" description="Asistente del laboratorio para consultas rápidas del ecosistema" href="/dashboard/qualy-ai" icon="ai" status="ready" />
+              <ModuleCard number="04" title="Físico Químico" description="Ensayos físico-químicos: humedad, pH, grasa, ceniza y liberación de lotes" href="/dashboard/fisico-quimico" icon="flask" status="ready" newWindow />
+              <ModuleCard number="05" title="Registro de Prensas" description="Torta Disco: control por BigBag y prensa (1–3), % grasa, ceniza y liberación" href="/dashboard/prensas" icon="press" status="ready" newWindow />
             </div>
           </section>
         </div>
 
-        <footer
-          className="py-3.5 text-center text-[11px] border-t"
-          style={{
-            color: "var(--md-on-surface-variant)",
-            borderColor: "color-mix(in srgb, var(--md-outline-variant) 50%, transparent)",
-          }}
-        >
+        <footer className="py-3.5 text-center text-[11px] border-t" style={{ color: "var(--md-on-surface-variant)", borderColor: "color-mix(in srgb, var(--md-outline-variant) 50%, transparent)" }}>
           Exportadora RomEx S.A. — Quality Management System
         </footer>
       </main>
@@ -205,35 +146,15 @@ export default function DashboardPage() {
   );
 }
 
-function StatusCard({
-  icon,
-  label,
-  value,
-  hint,
-}: {
-  icon: ReactNode;
-  label: string;
-  value: number | string;
-  hint: string;
-}) {
+function StatusCard({ icon, label, value, hint }: { icon: ReactNode; label: string; value: number | string; hint: string }) {
   return (
-    <div
-      className="p-4 rounded-2xl border flex flex-col gap-1"
-      style={{
-        background: "var(--md-surface-container-lowest)",
-        borderColor: "color-mix(in srgb, var(--md-outline-variant) 60%, transparent)",
-      }}
-    >
+    <div className="p-4 rounded-2xl border flex flex-col gap-1" style={{ background: "var(--md-surface-container-lowest)", borderColor: "color-mix(in srgb, var(--md-outline-variant) 60%, transparent)" }}>
       <div className="flex items-center gap-2 text-[var(--md-primary)]">{icon}</div>
       <p className="text-[22px] font-semibold leading-none mt-1" style={{ color: "var(--md-on-surface)" }}>
         {typeof value === "number" ? value.toLocaleString() : value}
       </p>
-      <p className="text-[12.5px] font-medium" style={{ color: "var(--md-on-surface)" }}>
-        {label}
-      </p>
-      <p className="text-[11px]" style={{ color: "var(--md-on-surface-variant)" }}>
-        {hint}
-      </p>
+      <p className="text-[12.5px] font-medium" style={{ color: "var(--md-on-surface)" }}>{label}</p>
+      <p className="text-[11px]" style={{ color: "var(--md-on-surface-variant)" }}>{hint}</p>
     </div>
   );
 }
