@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, memo } from "react";
 import type { FormEvent, ReactNode } from "react";
 import Link from "next/link";
-import { useParams, notFound } from "next/navigation";
+import { useParams, notFound, useRouter } from "next/navigation";
 import {
   ArrowLeft,
   Plus,
@@ -234,6 +234,19 @@ const Row = memo(function Row({
   );
 });
 
+
+function SpecialModuleRedirect({ slug }: { slug: string }) {
+  const router = useRouter();
+  useEffect(() => {
+    router.replace(`/dashboard/fisico-quimico/${slug}`);
+  }, [router, slug]);
+  return (
+    <div className="min-h-screen flex items-center justify-center text-[13px] text-slate-500">
+      Redirigiendo al módulo…
+    </div>
+  );
+}
+
 export default function FqModuloPage() {
   const params = useParams();
   const slug = String(params?.modulo || "");
@@ -452,11 +465,7 @@ export default function FqModuloPage() {
   }
 
   if (mod.kind === "special") {
-    return (
-      <div className="min-h-screen flex items-center justify-center text-[13px] text-slate-500">
-        Redirigiendo al módulo…
-      </div>
-    );
+    return <SpecialModuleRedirect slug={slug} />;
   }
 
   return (
@@ -532,48 +541,46 @@ export default function FqModuloPage() {
                 </button>
               </div>
             ) : (
-              <>
-                <div className="space-y-2">
-                  {visible.map((e) => (
-                    <Row key={e.id} e={e} mod={mod} onToggle={toggleLiberado} onView={onView} onDelete={handleDelete} />
-                  ))}
-                </div>
+              <div className="space-y-2">
+                {visible.map((e) => (
+                  <Row key={e.id} e={e} mod={mod} onToggle={toggleLiberado} onView={onView} onDelete={handleDelete} />
+                ))}
                 {sorted.length > 40 && !showMore && (
                   <button
                     type="button"
                     onClick={() => setShowMore(true)}
-                    className="mt-3 w-full py-2.5 text-[13px] font-medium text-violet-600 hover:bg-violet-50 rounded-xl"
+                    className="w-full py-3 text-[13px] text-violet-600 font-medium hover:bg-violet-50 rounded-xl"
                   >
-                    Mostrar todos ({sorted.length})
+                    Mostrar más ({sorted.length - 40} restantes)
                   </button>
                 )}
-                <p className="mt-3 text-[12px] text-slate-400 text-center">
-                  {sorted.length} registro{sorted.length !== 1 ? "s" : ""}
-                </p>
-              </>
+              </div>
             )}
           </>
         )}
 
         {vista === "nuevo" && (
-          <form onSubmit={handleSave} className="max-w-xl space-y-3">
-            <p className="text-[14px] font-medium text-slate-800 mb-2">Nuevo registro — {mod.title}</p>
-            {saveError && (
-              <p className="text-[13px] text-red-700 bg-red-50 border border-red-100 rounded-lg px-3 py-2">{saveError}</p>
-            )}
-            <div className="grid grid-cols-2 gap-3">
+          <form onSubmit={handleSave} className="space-y-5 max-w-2xl">
+            <div className="flex items-center gap-2">
+              <button type="button" onClick={() => setVista("lista")} className="p-2 rounded-full hover:bg-slate-100">
+                <ArrowLeft size={18} />
+              </button>
+              <h2 className="text-[18px] font-medium">Nuevo registro — {mod.title}</h2>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Field label="Fecha producción">
                 <input type="date" value={form.fechaProduccion} onChange={(e) => setF("fechaProduccion", e.target.value)} className={inputCls} />
               </Field>
               <Field label="Turno">
                 <select value={form.turno} onChange={(e) => setF("turno", e.target.value as "I" | "II" | "")} className={inputCls}>
-                  <option value="">—</option>
                   <option value="I">I</option>
                   <option value="II">II</option>
+                  <option value="">—</option>
                 </select>
               </Field>
               <Field label="Fecha análisis *">
-                <input required type="date" value={form.fechaAnalisis} onChange={(e) => setF("fechaAnalisis", e.target.value)} className={inputCls} />
+                <input type="date" value={form.fechaAnalisis} onChange={(e) => setF("fechaAnalisis", e.target.value)} className={inputCls} required />
               </Field>
               <Field label="Lote">
                 <input value={form.lote} onChange={(e) => setF("lote", e.target.value)} className={inputCls} placeholder="Lote" />
@@ -584,7 +591,7 @@ export default function FqModuloPage() {
                 </Field>
               )}
               {fields?.humedad && (
-                <Field label="% Humedad">
+                <Field label="Humedad %">
                   <input type="number" step="0.01" value={form.humedad ?? ""} onChange={(e) => setF("humedad", num(e.target.value))} className={inputCls} />
                 </Field>
               )}
@@ -594,14 +601,43 @@ export default function FqModuloPage() {
                 </Field>
               )}
               {fields?.acidez && (
-                <Field label="% Acidez">
+                <Field label="Acidez %">
                   <input type="number" step="0.01" value={form.acidez ?? ""} onChange={(e) => setF("acidez", num(e.target.value))} className={inputCls} />
                 </Field>
               )}
               {fields?.fineza && (
-                <Field label="% Fineza">
+                <Field label="Fineza %">
                   <input type="number" step="0.01" value={form.fineza ?? ""} onChange={(e) => setF("fineza", num(e.target.value))} className={inputCls} />
                 </Field>
+              )}
+              {fields?.grasa && (
+                <>
+                  <Field label="Peso muestra grasa (g)">
+                    <input type="number" step="0.0001" value={form.pesoMuestraGrasa ?? ""} onChange={(e) => setF("pesoMuestraGrasa", num(e.target.value))} className={inputCls} />
+                  </Field>
+                  <Field label="Peso inicial grasa">
+                    <input type="number" step="0.0001" value={form.pesoInicialGrasa ?? ""} onChange={(e) => setF("pesoInicialGrasa", num(e.target.value))} className={inputCls} />
+                  </Field>
+                  <Field label="Peso final grasa">
+                    <input type="number" step="0.0001" value={form.pesoFinalGrasa ?? ""} onChange={(e) => setF("pesoFinalGrasa", num(e.target.value))} className={inputCls} />
+                  </Field>
+                  <Field label="% Grasa (calculado)">
+                    <input value={grasaCalc != null ? grasaCalc.toFixed(4) : "—"} readOnly className={`${inputCls} bg-slate-50`} />
+                  </Field>
+                </>
+              )}
+              {fields?.ceniza && (
+                <>
+                  <Field label="Peso inicial ceniza">
+                    <input type="number" step="0.0001" value={form.pesoInicialCeniza ?? ""} onChange={(e) => setF("pesoInicialCeniza", num(e.target.value))} className={inputCls} />
+                  </Field>
+                  <Field label="Peso final ceniza">
+                    <input type="number" step="0.0001" value={form.pesoFinalCeniza ?? ""} onChange={(e) => setF("pesoFinalCeniza", num(e.target.value))} className={inputCls} />
+                  </Field>
+                  <Field label="% Ceniza (calculado)">
+                    <input value={cenizaCalc != null ? cenizaCalc.toFixed(4) : "—"} readOnly className={`${inputCls} bg-slate-50`} />
+                  </Field>
+                </>
               )}
               {fields?.tanque && (
                 <Field label="Código tanque / muestra">
@@ -609,119 +645,73 @@ export default function FqModuloPage() {
                 </Field>
               )}
               {fields?.origen && (
-                <Field label="Origen / operario">
+                <Field label="Origen grano">
                   <input value={form.origenGrano} onChange={(e) => setF("origenGrano", e.target.value)} className={inputCls} />
                 </Field>
               )}
               {fields?.prensa && (
                 <Field label="Prensa">
-                  <select value={form.prensa ?? ""} onChange={(e) => setF("prensa", e.target.value ? Number(e.target.value) : null)} className={inputCls}>
-                    <option value="">—</option>
-                    <option value="1">1</option>
-                    <option value="2">2</option>
-                    <option value="3">3</option>
-                  </select>
+                  <input type="number" value={form.prensa ?? ""} onChange={(e) => setF("prensa", num(e.target.value))} className={inputCls} />
                 </Field>
               )}
               <Field label="Analista">
                 <input value={form.analista} onChange={(e) => setF("analista", e.target.value)} className={inputCls} />
               </Field>
+              {fields?.liberado && (
+                <Field label="Liberado">
+                  <label className="inline-flex items-center gap-2 h-10">
+                    <input type="checkbox" checked={form.liberado} onChange={(e) => setF("liberado", e.target.checked)} className="rounded" />
+                    <span className="text-[13px]">Sí</span>
+                  </label>
+                </Field>
+              )}
             </div>
-            {fields?.grasa && (
-              <div className="grid grid-cols-3 gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
-                <Field label="Peso muestra grasa">
-                  <input type="number" step="0.001" value={form.pesoMuestraGrasa ?? ""} onChange={(e) => setF("pesoMuestraGrasa", num(e.target.value))} className={inputCls} />
-                </Field>
-                <Field label="Peso inicial">
-                  <input type="number" step="0.001" value={form.pesoInicialGrasa ?? ""} onChange={(e) => setF("pesoInicialGrasa", num(e.target.value))} className={inputCls} />
-                </Field>
-                <Field label="Peso final">
-                  <input type="number" step="0.001" value={form.pesoFinalGrasa ?? ""} onChange={(e) => setF("pesoFinalGrasa", num(e.target.value))} className={inputCls} />
-                </Field>
-                <p className="col-span-3 text-[12px] text-slate-500">% Grasa calculado: {grasaCalc != null ? grasaCalc.toFixed(4) : "—"}</p>
-              </div>
-            )}
-            {fields?.ceniza && (
-              <div className="grid grid-cols-2 gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
-                <Field label="Peso inicial ceniza">
-                  <input type="number" step="0.001" value={form.pesoInicialCeniza ?? ""} onChange={(e) => setF("pesoInicialCeniza", num(e.target.value))} className={inputCls} />
-                </Field>
-                <Field label="Peso final ceniza">
-                  <input type="number" step="0.001" value={form.pesoFinalCeniza ?? ""} onChange={(e) => setF("pesoFinalCeniza", num(e.target.value))} className={inputCls} />
-                </Field>
-                <p className="col-span-2 text-[12px] text-slate-500">% Ceniza calculado: {cenizaCalc != null ? cenizaCalc.toFixed(4) : "—"}</p>
-              </div>
-            )}
-            {fields?.liberado && (
-              <label className="flex items-center gap-2 text-[13px] text-slate-700">
-                <input type="checkbox" checked={form.liberado} onChange={(e) => setF("liberado", e.target.checked)} />
-                Liberado
-              </label>
-            )}
+
             <Field label="Observaciones">
-              <textarea value={form.observaciones} onChange={(e) => setF("observaciones", e.target.value)} className={`${inputCls} h-20 py-2`} />
+              <textarea value={form.observaciones} onChange={(e) => setF("observaciones", e.target.value)} rows={3} className={`${inputCls} h-auto py-2`} />
             </Field>
-            <div className="flex gap-2 pt-2">
-              <button type="button" onClick={() => setVista("lista")} className="h-10 px-4 rounded-full border border-slate-200 text-[13px]">
-                Cancelar
+
+            {saveError && <p className="text-[13px] text-red-600">{saveError}</p>}
+
+            <div className="flex gap-2">
+              <button type="submit" disabled={saving} className="inline-flex items-center gap-2 h-11 px-5 rounded-full bg-violet-600 hover:bg-violet-700 text-white text-[14px] font-medium disabled:opacity-60">
+                <Save size={16} /> {saving ? "Guardando…" : "Guardar"}
               </button>
-              <button type="submit" disabled={saving} className="h-10 px-5 rounded-full bg-violet-600 text-white text-[13px] font-medium inline-flex items-center gap-1.5">
-                <Save size={15} /> {saving ? "Guardando…" : "Guardar"}
+              <button type="button" onClick={() => setVista("lista")} className="h-11 px-5 rounded-full border border-slate-300 text-[14px]">
+                Cancelar
               </button>
             </div>
           </form>
         )}
 
         {vista === "ver" && selected && (
-          <div className="max-w-xl space-y-3">
-            <p className="text-[14px] font-medium text-slate-800">Detalle</p>
-            <div className="p-4 rounded-2xl border border-slate-200 bg-white text-[13px] space-y-1.5">
-              <p>
-                <span className="text-slate-500">Lote:</span> {selected.lote || "—"}
-              </p>
-              <p>
-                <span className="text-slate-500">Producción:</span> {fmtDate(selected.fechaProduccion)} {selected.turno && `T${selected.turno}`}
-              </p>
-              <p>
-                <span className="text-slate-500">Análisis:</span> {fmtDate(selected.fechaAnalisis)}
-              </p>
-              {selected.humedad != null && (
-                <p>
-                  <span className="text-slate-500">Humedad:</span> {fmt(selected.humedad)}%
-                </p>
-              )}
-              {selected.ph != null && (
-                <p>
-                  <span className="text-slate-500">pH:</span> {fmt(selected.ph)}
-                </p>
-              )}
-              {selected.grasa != null && (
-                <p>
-                  <span className="text-slate-500">% Grasa:</span> {fmt(selected.grasa)}
-                </p>
-              )}
-              {selected.ceniza != null && (
-                <p>
-                  <span className="text-slate-500">% Ceniza:</span> {fmt(selected.ceniza)}
-                </p>
-              )}
-              {selected.acidez != null && (
-                <p>
-                  <span className="text-slate-500">% Acidez:</span> {fmt(selected.acidez)}
-                </p>
-              )}
-              <p>
-                <span className="text-slate-500">Analista:</span> {selected.analista}
-              </p>
-              {selected.observaciones && (
-                <p>
-                  <span className="text-slate-500">Obs:</span> {selected.observaciones}
-                </p>
-              )}
+          <div className="space-y-4 max-w-2xl">
+            <div className="flex items-center gap-2">
+              <button type="button" onClick={() => setVista("lista")} className="p-2 rounded-full hover:bg-slate-100">
+                <ArrowLeft size={18} />
+              </button>
+              <h2 className="text-[18px] font-medium">Detalle — {selected.lote || selected.codigoTanque || selected.id}</h2>
             </div>
-            <button type="button" onClick={() => setVista("lista")} className="h-10 px-4 rounded-full border border-slate-200 text-[13px]">
-              Volver
-            </button>
+            <div className="grid grid-cols-2 gap-3 text-[13.5px]">
+              <div><span className="text-slate-500">Fecha prod.</span><p>{fmtDate(selected.fechaProduccion)}</p></div>
+              <div><span className="text-slate-500">Turno</span><p>{selected.turno || "—"}</p></div>
+              <div><span className="text-slate-500">Fecha análisis</span><p>{fmtDate(selected.fechaAnalisis)}</p></div>
+              <div><span className="text-slate-500">Lote</span><p>{selected.lote || "—"}</p></div>
+              {selected.humedad != null && <div><span className="text-slate-500">Humedad</span><p>{fmt(selected.humedad)}%</p></div>}
+              {selected.ph != null && <div><span className="text-slate-500">pH</span><p>{fmt(selected.ph)}</p></div>}
+              {selected.grasa != null && <div><span className="text-slate-500">% Grasa</span><p>{fmt(selected.grasa)}%</p></div>}
+              {selected.ceniza != null && <div><span className="text-slate-500">% Ceniza</span><p>{fmt(selected.ceniza)}%</p></div>}
+              {selected.acidez != null && <div><span className="text-slate-500">Acidez</span><p>{fmt(selected.acidez)}%</p></div>}
+              {selected.fineza != null && <div><span className="text-slate-500">Fineza</span><p>{fmt(selected.fineza)}%</p></div>}
+              <div><span className="text-slate-500">Analista</span><p>{selected.analista || "—"}</p></div>
+              <div><span className="text-slate-500">Liberado</span><p>{selected.liberado ? "Sí" : "No"}</p></div>
+            </div>
+            {selected.observaciones && (
+              <div>
+                <p className="text-[12px] text-slate-500 mb-1">Observaciones</p>
+                <p className="text-[13.5px] whitespace-pre-wrap">{selected.observaciones}</p>
+              </div>
+            )}
           </div>
         )}
       </main>
@@ -730,11 +720,10 @@ export default function FqModuloPage() {
 }
 
 function Kpi({ label, value, accent }: { label: string; value: string | number; accent?: "emerald" | "amber" }) {
-  const color =
-    accent === "emerald" ? "text-emerald-700" : accent === "amber" ? "text-amber-700" : "text-slate-800";
+  const color = accent === "emerald" ? "text-emerald-700" : accent === "amber" ? "text-amber-700" : "text-slate-900";
   return (
     <div className="p-3 rounded-xl border border-slate-200/80 bg-white">
-      <p className={`text-[18px] font-semibold tabular-nums ${color}`}>{value}</p>
+      <p className={`text-[20px] font-semibold leading-none ${color}`}>{value}</p>
       <p className="text-[11px] text-slate-500 mt-0.5">{label}</p>
     </div>
   );
