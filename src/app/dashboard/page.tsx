@@ -38,55 +38,62 @@ export default function DashboardPage() {
 
   useEffect(() => {
     let cancelled = false;
-    const id = requestAnimationFrame(() => {
-      setTimeout(() => {
-        if (cancelled) return;
+    const loadCounts = () => {
+      if (cancelled) return;
+      const guias = safeGetJSON<unknown[]>("romex_guias_remision", []);
+      setGuiasCount(Array.isArray(guias) ? guias.length : 0);
 
-        const guias = safeGetJSON<unknown[]>("romex_guias_remision", []);
-        setGuiasCount(Array.isArray(guias) ? guias.length : 0);
+      const keys = [
+        "romex_enterobacterias",
+        "romex_ambientes",
+        "romex_sshh",
+        "romex_plagas",
+        "romex_almacenes",
+        "romex_monitoreo",
+      ];
+      let total = 0;
+      for (const k of keys) {
+        const arr = safeGetJSON<unknown[]>(k, []);
+        if (Array.isArray(arr)) total += arr.length;
+      }
+      setMicroCount(total);
 
-        const keys = [
-          "romex_enterobacterias",
-          "romex_ambientes",
-          "romex_sshh",
-          "romex_plagas",
-          "romex_almacenes",
-          "romex_monitoreo",
-        ];
-        let total = 0;
-        for (const k of keys) {
-          const arr = safeGetJSON<unknown[]>(k, []);
-          if (Array.isArray(arr)) total += arr.length;
-        }
-        setMicroCount(total);
+      let fqTotal = 0;
+      for (const m of FQ_MODULES) {
+        const arr = safeGetJSON<unknown[]>(m.storageKey, []);
+        if (Array.isArray(arr)) fqTotal += arr.length;
+      }
+      const legacy = safeGetJSON<unknown[]>("romex_fisico_quimico", []);
+      if (Array.isArray(legacy)) fqTotal += legacy.length;
+      setFqCount(fqTotal);
+    };
 
-        let fqTotal = 0;
-        for (const m of FQ_MODULES) {
-          const arr = safeGetJSON<unknown[]>(m.storageKey, []);
-          if (Array.isArray(arr)) fqTotal += arr.length;
-        }
-        const legacy = safeGetJSON<unknown[]>("romex_fisico_quimico", []);
-        if (Array.isArray(legacy)) fqTotal += legacy.length;
-        setFqCount(fqTotal);
+    let idleId: number | undefined;
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    if (typeof window !== "undefined" && "requestIdleCallback" in window) {
+      idleId = window.requestIdleCallback(loadCounts, { timeout: 300 });
+    } else {
+      timeoutId = setTimeout(loadCounts, 0);
+    }
 
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 2500);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 2500);
+    fetch("/api/qualy", { signal: controller.signal })
+      .then((r) => {
+        if (!r.ok) throw new Error("bad status");
+        return r.json();
+      })
+      .then((d) => {
+        if (!cancelled && d?.mode === "azure") setQualyMode("Azure");
+      })
+      .catch(() => {})
+      .finally(() => clearTimeout(timeout));
 
-        fetch("/api/qualy", { signal: controller.signal })
-          .then((r) => {
-            if (!r.ok) throw new Error("bad status");
-            return r.json();
-          })
-          .then((d) => {
-            if (!cancelled && d?.mode === "azure") setQualyMode("Azure");
-          })
-          .catch(() => {})
-          .finally(() => clearTimeout(timeout));
-      }, 0);
-    });
     return () => {
       cancelled = true;
-      cancelAnimationFrame(id);
+      if (idleId != null && "cancelIdleCallback" in window) window.cancelIdleCallback(idleId);
+      if (timeoutId != null) clearTimeout(timeoutId);
+      controller.abort();
     };
   }, []);
 
