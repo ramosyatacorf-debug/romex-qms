@@ -58,7 +58,8 @@ const COLORS: Record<string, { bg: string; color: string; arrow: string }> = {
 function useClock() {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
-    const t = setInterval(() => setNow(new Date()), 1000);
+    // 30s basta para fecha/hora; evita re-render cada segundo del hub completo
+    const t = setInterval(() => setNow(new Date()), 30_000);
     return () => clearInterval(t);
   }, []);
   return now;
