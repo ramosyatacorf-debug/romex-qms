@@ -117,7 +117,7 @@ const MODULOS: Modulo[] = [
   },
   {
     id: 8,
-    title: "Grano 2026",
+    title: "Grano",
     description: "Control de calidad de grano",
     href: "/dashboard/microbiologia/grano",
     ready: false,
@@ -128,10 +128,10 @@ const MODULOS: Modulo[] = [
   },
   {
     id: 9,
-    title: "Microbiología 2026",
-    description: "Análisis microbiológico del año 2026",
-    href: "/dashboard/microbiologia/anio-2026",
-    ready: false,
+    title: "Registros microbiológicos",
+    description: "Torta, cocoa, prensa y más — lotes, parrillas y gráficos por lote",
+    href: "/dashboard/microbiologia/registros",
+    ready: true,
     icon: <Microscope size={26} strokeWidth={1.6} />,
     iconBg: "bg-blue-100",
     iconColor: "text-blue-500",
@@ -189,6 +189,7 @@ export default function MicrobiologiaHubPage() {
 
         <nav className="flex-1 px-3 space-y-0.5">
           <SideItem href="/dashboard/microbiologia" icon={<Home size={17} />} label="Inicio" active />
+          <SideItem href="/dashboard/microbiologia/registros" icon={<Microscope size={17} />} label="Registros" />
           <SideItem onSoon={scrollToModules} icon={<LayoutGrid size={17} />} label="Módulos" />
           <SideItem onSoon={() => showSoon("Configuración")} icon={<Settings size={17} />} label="Configuración" />
           <SideItem onSoon={() => showSoon("Reportes")} icon={<BarChart3 size={17} />} label="Reportes" />
