@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -18,7 +18,7 @@ import { MICRO_MODULES } from "@/lib/micro-modules";
 import { safeGetJSON } from "@/lib/safe-storage";
 import type { MicroRow } from "@/lib/micro-types";
 
-const ICONS: Record<string, React.ReactNode> = {
+const ICONS: Record<string, ReactNode> = {
   "torta-estandar": <Beaker size={22} strokeWidth={1.6} />,
   "torta-alcalina": <FlaskConical size={22} strokeWidth={1.6} />,
   cocoa: <Leaf size={22} strokeWidth={1.6} />,
@@ -72,8 +72,8 @@ export default function MicroRegistrosHubPage() {
 
       <main className="max-w-5xl mx-auto px-4 py-6">
         <p className="text-[14px] mb-5 leading-relaxed" style={{ color: "var(--md-on-surface-variant)" }}>
-          Cada producto del laboratorio es un módulo. Los de tipo lote/parrilla permiten registrar
-          ensayos, liberar y ver el gráfico RTAW / Mohos por lote.
+          Cada producto del laboratorio es un módulo. En torta, cocoa y similares puedes registrar
+          ensayos por lote, liberar y ver el gráfico RTAW / Mohos.
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
