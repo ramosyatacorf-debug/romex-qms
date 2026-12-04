@@ -1,27 +1,17 @@
 "use client";
 
-import MicroShell from "@/components/MicroShell";
-import Link from "next/link";
-import { Microscope, ArrowLeft } from "lucide-react";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 
-export default function MicroAnio2026Page() {
+/** Ruta legacy: redirige al hub de registros (sin año en el nombre). */
+export default function MicroAnio2026RedirectPage() {
+  const router = useRouter();
+  useEffect(() => {
+    router.replace("/dashboard/microbiologia/registros");
+  }, [router]);
   return (
-    <MicroShell title="Microbiología 2026" code="Consolidado anual · Próximamente">
-      <div className="max-w-lg mx-auto text-center py-16">
-        <div className="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-4">
-          <Microscope size={28} />
-        </div>
-        <h1 className="text-[20px] font-semibold text-slate-800 mb-2">Análisis microbiológico 2026</h1>
-        <p className="text-[14px] text-slate-500 mb-6 leading-relaxed">
-          Vista consolidada del año a partir de los registros diarios y mensuales del laboratorio.
-        </p>
-        <Link
-          href="/dashboard/microbiologia"
-          className="inline-flex items-center gap-2 h-10 px-4 rounded-xl border border-slate-200 text-[13px] font-medium text-slate-600 hover:bg-white"
-        >
-          <ArrowLeft size={14} /> Volver al inicio
-        </Link>
-      </div>
-    </MicroShell>
+    <div className="min-h-screen flex items-center justify-center text-[13px] text-slate-500">
+      Redirigiendo a registros microbiológicos…
+    </div>
   );
 }
