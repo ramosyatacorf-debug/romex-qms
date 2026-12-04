@@ -1,0 +1,147 @@
+/** Catálogo de registros microbiológicos (hojas del Excel de laboratorio) */
+
+export type MicroKind = "lote-parrilla" | "prensa" | "dilucion" | "muestreo" | "temperatura";
+
+export type MicroSlug =
+  | "torta-estandar"
+  | "torta-alcalina"
+  | "cocoa"
+  | "cocoa-gourmet"
+  | "torta-trozada-lima"
+  | "prensa"
+  | "licor"
+  | "plaguicidas"
+  | "recuperaciones"
+  | "control-temperatura";
+
+export interface MicroModuleDef {
+  slug: MicroSlug;
+  title: string;
+  short: string;
+  description: string;
+  kind: MicroKind;
+  storageKey: string;
+  /** listo para usar en UI (lote-parrilla implementado primero) */
+  ready: boolean;
+  chartSeries: Array<"rtaw" | "mohos">;
+  parrillasDefault: string[];
+}
+
+export const MICRO_MODULES: MicroModuleDef[] = [
+  {
+    slug: "torta-estandar",
+    title: "Torta estándar",
+    short: "Lotes · Parrillas N-1…N-8",
+    description: "Resultados microbiológicos por lote y parrilla (RTAW, mohos, patógenos).",
+    kind: "lote-parrilla",
+    storageKey: "romex_micro_torta_estandar",
+    ready: true,
+    chartSeries: ["rtaw", "mohos"],
+    parrillasDefault: ["N-1", "N-2", "N-3", "N-4", "N-5", "N-6", "N-7", "N-8"],
+  },
+  {
+    slug: "torta-alcalina",
+    title: "Torta alcalina",
+    short: "Lotes · Parrillas",
+    description: "Análisis microbiológico de torta alcalina por lote.",
+    kind: "lote-parrilla",
+    storageKey: "romex_micro_torta_alcalina",
+    ready: true,
+    chartSeries: ["rtaw", "mohos"],
+    parrillasDefault: ["N-1", "N-2", "N-3", "N-4", "N-5", "N-6", "N-7", "N-8"],
+  },
+  {
+    slug: "cocoa",
+    title: "Cocoa",
+    short: "Lotes · Parrillas",
+    description: "Resultados micro de cocoa por lote y parrilla.",
+    kind: "lote-parrilla",
+    storageKey: "romex_micro_cocoa",
+    ready: true,
+    chartSeries: ["rtaw", "mohos"],
+    parrillasDefault: ["N-1", "N-2", "N-3", "N-4", "N-5", "N-6", "N-7", "N-8"],
+  },
+  {
+    slug: "cocoa-gourmet",
+    title: "Cocoa gourmet",
+    short: "Lotes · Parrillas",
+    description: "Control microbiológico de cocoa gourmet.",
+    kind: "lote-parrilla",
+    storageKey: "romex_micro_cocoa_gourmet",
+    ready: true,
+    chartSeries: ["rtaw", "mohos"],
+    parrillasDefault: ["N-1", "N-2", "N-3", "N-4", "N-5", "N-6", "N-7", "N-8"],
+  },
+  {
+    slug: "torta-trozada-lima",
+    title: "Torta trozada Lima",
+    short: "Lotes · Parrillas",
+    description: "Registros micro de torta trozada (Lima).",
+    kind: "lote-parrilla",
+    storageKey: "romex_micro_torta_trozada_lima",
+    ready: true,
+    chartSeries: ["rtaw", "mohos"],
+    parrillasDefault: ["N-1", "N-2", "N-3", "N-4", "N-5", "N-6", "N-7", "N-8"],
+  },
+  {
+    slug: "prensa",
+    title: "Prensa",
+    short: "Big bag · # prensa",
+    description: "Microbiología de prensa: código big bag, presión, origen y UFC.",
+    kind: "prensa",
+    storageKey: "romex_micro_prensa",
+    ready: false,
+    chartSeries: ["rtaw", "mohos"],
+    parrillasDefault: [],
+  },
+  {
+    slug: "licor",
+    title: "Licor",
+    short: "Licor · diluciones",
+    description: "Análisis microbiológico de licor y productos relacionados.",
+    kind: "dilucion",
+    storageKey: "romex_micro_licor",
+    ready: false,
+    chartSeries: ["rtaw", "mohos"],
+    parrillasDefault: [],
+  },
+  {
+    slug: "plaguicidas",
+    title: "Plaguicidas en torta",
+    short: "Muestreo · origen",
+    description: "Registro de muestreo y origen (contramuestra).",
+    kind: "muestreo",
+    storageKey: "romex_micro_plaguicidas",
+    ready: false,
+    chartSeries: [],
+    parrillasDefault: [],
+  },
+  {
+    slug: "recuperaciones",
+    title: "Recuperaciones",
+    short: "Diluciones · ambientes",
+    description: "Recuperaciones y muestras especiales (diluciones 2ª–6ª).",
+    kind: "dilucion",
+    storageKey: "romex_micro_recuperaciones",
+    ready: false,
+    chartSeries: ["rtaw", "mohos"],
+    parrillasDefault: [],
+  },
+  {
+    slug: "control-temperatura",
+    title: "Control de temperatura",
+    short: "Temperaturas",
+    description: "Control de temperatura del proceso / almacenamiento.",
+    kind: "temperatura",
+    storageKey: "romex_micro_control_temperatura",
+    ready: false,
+    chartSeries: [],
+    parrillasDefault: [],
+  },
+];
+
+export function getMicroModule(slug: string): MicroModuleDef | undefined {
+  return MICRO_MODULES.find((m) => m.slug === slug);
+}
+
+export const MICRO_SLUGS = MICRO_MODULES.map((m) => m.slug);

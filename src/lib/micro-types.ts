@@ -1,0 +1,76 @@
+/** Tipos compartidos — registros microbiológicos (lotes / parrillas) */
+
+export type AssayKind = "number" | "lt" | "npc" | "empty";
+
+export interface AssayValue {
+  kind: AssayKind;
+  /** valor numérico cuando kind === "number"; para "lt" puede ser el umbral (ej. 10) */
+  value?: number;
+}
+
+export type Turno = "I" | "II" | "I-II" | "";
+
+export interface MicroRow {
+  id: string;
+  fechaAnalisis: string;
+  fechaProduccion: string;
+  turno: Turno;
+  parrilla: string;
+  lote: string;
+  rtaw: AssayValue;
+  mohos: AssayValue;
+  cTotales: AssayValue;
+  eColi: AssayValue;
+  enterobacterias: AssayValue;
+  levaduras: AssayValue;
+  sAureus: AssayValue;
+  analista: string;
+  liberado: boolean;
+  liberadoPor: string;
+  fechaLiberacion: string;
+  observaciones: string;
+  createdAt: string;
+}
+
+export function emptyAssay(): AssayValue {
+  return { kind: "empty" };
+}
+
+export function assayFromInput(raw: string): AssayValue {
+  const t = raw.trim().toLowerCase();
+  if (!t) return { kind: "empty" };
+  if (t === "npc") return { kind: "npc" };
+  if (t.startsWith("<") || t === "<10" || t === "＜10") {
+    const n = Number(t.replace(/[^0-9.]/g, "")) || 10;
+    return { kind: "lt", value: n };
+  }
+  const n = Number(t.replace(",", "."));
+  if (!Number.isFinite(n) || n < 0) return { kind: "empty" };
+  return { kind: "number", value: n };
+}
+
+export function assayToDisplay(a: AssayValue | undefined): string {
+  if (!a || a.kind === "empty") return "—";
+  if (a.kind === "lt") return `<${a.value ?? 10}`;
+  if (a.kind === "npc") return "NPC";
+  if (a.value == null) return "—";
+  return String(a.value);
+}
+
+/** Valor numérico para gráficos: lt → 0, npc/empty → null */
+export function assayToChart(a: AssayValue | undefined): number | null {
+  if (!a || a.kind === "empty" || a.kind === "npc") return null;
+  if (a.kind === "lt") return 0;
+  return a.value ?? null;
+}
+
+export function makeId(): string {
+  try {
+    if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+      return crypto.randomUUID();
+    }
+  } catch {
+    /* ignore */
+  }
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
