@@ -49,14 +49,15 @@ export default function DashboardPage() {
         "romex_ambientes",
         "romex_sshh",
         "romex_plagas",
-        "romex_limpieza_almacenes",
-        "romex_monitoreo_ambiental",
+        "romex_almacenes",
+        "romex_monitoreo",
       ];
       let total = 0;
       for (const k of keys) {
         const arr = safeGetJSON<unknown[]>(k, []);
         if (Array.isArray(arr)) total += arr.length;
       }
+      // Incluir nuevos registros microbiológicos (lotes/parrillas)
       for (const m of MICRO_MODULES) {
         const arr = safeGetJSON<unknown[]>(m.storageKey, []);
         if (Array.isArray(arr)) total += arr.length;
