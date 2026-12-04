@@ -7,6 +7,7 @@ import { Home, LogOut, FlaskConical, ArrowLeft } from "lucide-react";
 
 const NAV = [
   { href: "/dashboard/microbiologia", label: "Inicio", exact: true },
+  { href: "/dashboard/microbiologia/registros", label: "Registros micro" },
   { href: "/dashboard/microbiologia/enterobacterias", label: "Enterobacterias" },
   { href: "/dashboard/microbiologia/ambientes", label: "Ambientes" },
   { href: "/dashboard/microbiologia/sshh", label: "SS.HH." },
