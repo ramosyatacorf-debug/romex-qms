@@ -7,6 +7,7 @@ import ModuleCard from "@/components/ModuleCard";
 import { safeGetJSON } from "@/lib/safe-storage";
 import { FileText, Microscope, Sparkles, FlaskConical } from "lucide-react";
 import { FQ_MODULES } from "@/lib/fq-modules";
+import { MICRO_MODULES } from "@/lib/micro-modules";
 
 const USER_FIRST_NAME = "Rodrigo";
 
@@ -48,12 +49,16 @@ export default function DashboardPage() {
         "romex_ambientes",
         "romex_sshh",
         "romex_plagas",
-        "romex_almacenes",
-        "romex_monitoreo",
+        "romex_limpieza_almacenes",
+        "romex_monitoreo_ambiental",
       ];
       let total = 0;
       for (const k of keys) {
         const arr = safeGetJSON<unknown[]>(k, []);
+        if (Array.isArray(arr)) total += arr.length;
+      }
+      for (const m of MICRO_MODULES) {
+        const arr = safeGetJSON<unknown[]>(m.storageKey, []);
         if (Array.isArray(arr)) total += arr.length;
       }
       setMicroCount(total);
