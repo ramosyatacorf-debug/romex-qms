@@ -106,6 +106,7 @@ function PortalNav({ collapsed, pathname }: { collapsed: boolean; pathname: stri
 function MicroNav({ collapsed, pathname }: { collapsed: boolean; pathname: string }) {
   const items = [
     { href: "/dashboard/microbiologia", label: "Inicio del módulo", icon: <Home size={17} className="shrink-0" />, exact: true },
+    { href: "/dashboard/microbiologia/registros", label: "Registros micro", icon: <Microscope size={17} className="shrink-0" /> },
     { href: "/dashboard/microbiologia/enterobacterias", label: "Enterobacterias", icon: <FileText size={17} className="shrink-0" /> },
     { href: "/dashboard/microbiologia/ambientes", label: "Ambientes", icon: <Thermometer size={17} className="shrink-0" /> },
     { href: "/dashboard/microbiologia/sshh", label: "SS.HH.", icon: <ClipboardIcon /> },
