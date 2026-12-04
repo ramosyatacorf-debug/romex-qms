@@ -116,5 +116,13 @@ export function seedForSlug(slug: string): MicroRow[] | null {
       lote: r.lote.startsWith("20") ? `DEMO-${r.lote}` : r.lote,
     }));
   }
+  if (slug === "prensa") {
+    return seedTortaEstandar().map((r, i) => ({
+      ...r,
+      id: makeId(),
+      lote: `PRENSA-${r.lote}`,
+      parrilla: `BB-${(i % 4) + 1}`,
+    }));
+  }
   return null;
 }
