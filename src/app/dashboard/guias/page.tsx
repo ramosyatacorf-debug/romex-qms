@@ -170,16 +170,23 @@ export default function GuiasPage() {
     setSaveError("");
     try {
       const data = await fileToBase64(file);
-      const d = new Date(fecha);
+      const [anioStr, mesStr] = fecha.split("-");
+      const parsedYear = Number(anioStr);
+      const parsedMonth = Number(mesStr) - 1;
+      const d = new Date(`${fecha}T12:00:00`);
+      const id =
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? crypto.randomUUID()
+          : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
       const nueva: Guia = {
-        id: crypto.randomUUID(),
+        id,
         numeroGuia: numero.trim(),
         zona: zona.trim() || "Sin zona",
         sacos: Number(sacos) || 0,
         kilos: Number(kilos) || 0,
         fechaRecepcion: fecha,
-        anio: d.getFullYear(),
-        mes: d.getMonth(),
+        anio: Number.isFinite(parsedYear) && parsedYear > 0 ? parsedYear : d.getFullYear(),
+        mes: Number.isFinite(parsedMonth) && parsedMonth >= 0 && parsedMonth <= 11 ? parsedMonth : d.getMonth(),
         fileName: file.name,
         fileData: data,
         createdAt: new Date().toISOString(),

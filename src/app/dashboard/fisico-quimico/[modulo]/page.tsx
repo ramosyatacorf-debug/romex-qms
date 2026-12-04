@@ -18,6 +18,18 @@ import {
 } from "lucide-react";
 import { safeGetJSON, safeSetJSON } from "@/lib/safe-storage";
 import { getFqModule, type FqModuleDef } from "@/lib/fq-modules";
+import {
+  str,
+  safeLower,
+  makeFqId as makeId,
+  nOrNull,
+  num,
+  sanitizePercent,
+  calcGrasa,
+  calcCeniza,
+  fmt,
+  fmtDate,
+} from "@/lib/fq-utils";
 
 interface Ensayo {
   id: string;
@@ -47,52 +59,6 @@ interface Ensayo {
 }
 
 type Vista = "lista" | "nuevo" | "ver";
-
-function str(v: unknown): string {
-  return typeof v === "string" ? v : v == null ? "" : String(v);
-}
-function safeLower(v: unknown): string {
-  return str(v).toLowerCase();
-}
-function makeId(): string {
-  try {
-    if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();
-  } catch { /* ignore */ }
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-}
-function nOrNull(v: unknown): number | null {
-  if (v == null || v === "") return null;
-  const n = typeof v === "number" ? v : Number(v);
-  return Number.isFinite(n) ? n : null;
-}
-function num(v: string): number | null {
-  if (!v) return null;
-  const n = Number(String(v).replace(",", "."));
-  return Number.isFinite(n) ? n : null;
-}
-function sanitizePercent(v: number | null, maxAbs = 100): number | null {
-  if (v == null || !Number.isFinite(v) || v < 0 || v > maxAbs) return null;
-  return v;
-}
-function calcGrasa(muestra: number | null, ini: number | null, fin: number | null): number | null {
-  if (muestra == null || ini == null || fin == null || muestra <= 0) return null;
-  const g = ((fin - ini) * 100) / muestra;
-  return Number.isFinite(g) ? sanitizePercent(Math.round(g * 10000) / 10000) : null;
-}
-function calcCeniza(ini: number | null, fin: number | null): number | null {
-  if (ini == null || fin == null) return null;
-  const c = (fin - ini) * 100;
-  return Number.isFinite(c) ? sanitizePercent(Math.round(c * 10000) / 10000) : null;
-}
-function fmt(n: number | null | undefined, dec = 2): string {
-  if (n == null || !Number.isFinite(n)) return "—";
-  return n.toFixed(dec);
-}
-function fmtDate(iso: string): string {
-  if (!iso || iso.length < 10) return "—";
-  const [y, m, d] = iso.split("-");
-  return d && m && y ? `${d}/${m}/${y}` : iso;
-}
 
 function normalize(raw: unknown): Ensayo | null {
   if (!raw || typeof raw !== "object") return null;
@@ -697,6 +663,10 @@ export default function FqModuloPage() {
               <div><span className="text-slate-500">Turno</span><p>{selected.turno || "—"}</p></div>
               <div><span className="text-slate-500">Fecha análisis</span><p>{fmtDate(selected.fechaAnalisis)}</p></div>
               <div><span className="text-slate-500">Lote</span><p>{selected.lote || "—"}</p></div>
+              {selected.nParrilla != null && <div><span className="text-slate-500">N° parrilla</span><p>{selected.nParrilla}</p></div>}
+              {selected.codigoTanque && <div><span className="text-slate-500">Tanque / muestra</span><p>{selected.codigoTanque}</p></div>}
+              {selected.origenGrano && <div><span className="text-slate-500">Origen grano</span><p>{selected.origenGrano}</p></div>}
+              {selected.prensa != null && <div><span className="text-slate-500">Prensa</span><p>{selected.prensa}</p></div>}
               {selected.humedad != null && <div><span className="text-slate-500">Humedad</span><p>{fmt(selected.humedad)}%</p></div>}
               {selected.ph != null && <div><span className="text-slate-500">pH</span><p>{fmt(selected.ph)}</p></div>}
               {selected.grasa != null && <div><span className="text-slate-500">% Grasa</span><p>{fmt(selected.grasa)}%</p></div>}

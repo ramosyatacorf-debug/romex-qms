@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState, type CSSProperties, type Rea
 import Link from "next/link";
 import { useParams, notFound } from "next/navigation";
 import {
-  ArrowLeft, Plus, Search, CheckCircle2, XCircle, Trash2, Save, Microscope,
+  ArrowLeft, Plus, Search, CheckCircle2, XCircle, Trash2, Save, Microscope, Download, RotateCcw, X,
 } from "lucide-react";
 import { getMicroModule } from "@/lib/micro-modules";
 import { safeGetJSON, safeSetJSON } from "@/lib/safe-storage";
@@ -74,6 +74,68 @@ interface FormRow {
 
 const ASSAY_KEYS = ["rtaw", "mohos", "cTotales", "eColi", "enterobacterias", "levaduras", "sAureus"] as const;
 
+function csvCell(v: string): string {
+  const safe = /^[=+\-@\t\r]/.test(v) ? `'${v}` : v;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
+function downloadMicroCsv(filename: string, items: MicroRow[], unitLabel: string) {
+  const headers = [
+    "Lote",
+    "Fecha análisis",
+    "Fecha producción",
+    "Turno",
+    unitLabel,
+    "RTAW",
+    "Mohos",
+    "Coliformes totales",
+    "E. coli",
+    "Enterobacterias",
+    "Levaduras",
+    "S. aureus",
+    "Analista",
+    "Estado",
+    "Liberado por",
+    "Fecha liberación",
+    "Observaciones",
+  ];
+  const lines = [headers.map(csvCell).join(",")];
+  for (const r of items) {
+    lines.push(
+      [
+        r.lote,
+        r.fechaAnalisis,
+        r.fechaProduccion,
+        r.turno,
+        r.parrilla,
+        assayToDisplay(r.rtaw),
+        assayToDisplay(r.mohos),
+        assayToDisplay(r.cTotales),
+        assayToDisplay(r.eColi),
+        assayToDisplay(r.enterobacterias),
+        assayToDisplay(r.levaduras),
+        assayToDisplay(r.sAureus),
+        r.analista,
+        r.liberado ? "Liberado" : "Pendiente",
+        r.liberadoPor,
+        r.fechaLiberacion,
+        r.observaciones,
+      ]
+        .map((c) => csvCell(String(c ?? "")))
+        .join(",")
+    );
+  }
+  const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export default function MicroRegistrosSlugPage() {
   const params = useParams();
   const slug = String(params?.slug || "");
@@ -90,11 +152,15 @@ export default function MicroRegistrosSlugPage() {
   const [fFechaP, setFFechaP] = useState("");
   const [fTurno, setFTurno] = useState<Turno>("I");
   const [fAnalista, setFAnalista] = useState("ZORKA");
+  const [fObs, setFObs] = useState("");
   const [fRows, setFRows] = useState<FormRow[]>([]);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
 
   const storageKey = mod?.storageKey ?? "";
+  const isPrensa = mod?.kind === "prensa";
+  const unitLabel = isPrensa ? "Big Bag" : "Parrilla";
+  const unitPlural = isPrensa ? "big bags" : "parrillas";
 
   useEffect(() => {
     if (!storageKey) return;
@@ -195,6 +261,7 @@ export default function MicroRegistrosSlugPage() {
     setFFechaP("");
     setFTurno("I");
     setFAnalista("ZORKA");
+    setFObs("");
     if (mod?.parrillasDefault?.length) {
       setFRows(
         mod.parrillasDefault.map((p) => ({
@@ -221,20 +288,29 @@ export default function MicroRegistrosSlugPage() {
       setSaveError("Indica la fecha de análisis.");
       return;
     }
-    const filled = fRows.filter((r) => r.rtaw.trim() || r.mohos.trim() || r.parrilla);
+    const hasAssayData = (r: FormRow) =>
+      Boolean(
+        r.rtaw.trim() ||
+          r.mohos.trim() ||
+          [r.cTotales, r.eColi, r.enterobacterias, r.levaduras, r.sAureus].some(
+            (v) => v.trim() !== "" && v.trim() !== "<10"
+          )
+      );
+    const filled = fRows.filter((r) => r.parrilla.trim() && hasAssayData(r));
     if (filled.length === 0) {
-      setSaveError("Completa al menos una parrilla.");
+      setSaveError(`Completa al menos una fila (${unitLabel.toLowerCase()}) con resultados.`);
       return;
     }
     setSaving(true);
     setSaveError("");
     try {
+      const obs = fObs.trim();
       const nuevos: MicroRow[] = filled.map((r) => ({
         id: makeId(),
         fechaAnalisis: fFechaA,
         fechaProduccion: fFechaP,
         turno: fTurno,
-        parrilla: r.parrilla,
+        parrilla: r.parrilla.trim(),
         lote: fLote.trim(),
         rtaw: assayFromInput(r.rtaw),
         mohos: assayFromInput(r.mohos),
@@ -247,11 +323,11 @@ export default function MicroRegistrosSlugPage() {
         liberado: false,
         liberadoPor: "",
         fechaLiberacion: "",
-        observaciones: "",
+        observaciones: obs,
         createdAt: new Date().toISOString(),
       }));
       if (!persist([...nuevos, ...rows])) return;
-      showToast(`Lote ${fLote.trim()} guardado (${nuevos.length} parrillas)`);
+      showToast(`Lote ${fLote.trim()} guardado (${nuevos.length} ${unitPlural})`);
       setSelectedLote(fLote.trim());
       setVista("detalle");
     } finally {
@@ -260,23 +336,61 @@ export default function MicroRegistrosSlugPage() {
   };
 
   const liberarLote = (lote: string) => {
-    const quien = window.prompt("Liberado por:", "NEREYDA") || "NEREYDA";
+    const quien = window.prompt("Liberado por:", "NEREYDA");
+    if (quien === null) return;
+    const responsable = quien.trim() || "NEREYDA";
     const hoy = new Date().toISOString().slice(0, 10);
     const next = rows.map((r) =>
       r.lote === lote
         ? {
             ...r,
             liberado: true,
-            liberadoPor: quien.trim() || "NEREYDA",
+            liberadoPor: responsable,
             fechaLiberacion: r.fechaLiberacion || hoy,
           }
         : r
     );
-    if (persist(next)) showToast(`Lote ${lote} liberado por ${quien}`);
+    if (persist(next)) showToast(`Lote ${lote} liberado por ${responsable}`);
+  };
+
+  const anularLiberacion = (lote: string) => {
+    if (!confirm(`¿Anular la liberación del lote ${lote}?`)) return;
+    const next = rows.map((r) =>
+      r.lote === lote
+        ? {
+            ...r,
+            liberado: false,
+            liberadoPor: "",
+            fechaLiberacion: "",
+          }
+        : r
+    );
+    if (persist(next)) showToast(`Liberación anulada para lote ${lote}`);
+  };
+
+  const addFormRow = () => {
+    const prefix = isPrensa ? "BB" : "N";
+    setFRows((prev) => [
+      ...prev,
+      {
+        parrilla: `${prefix}-${prev.length + 1}`,
+        rtaw: "",
+        mohos: "",
+        cTotales: "<10",
+        eColi: "<10",
+        enterobacterias: "<10",
+        levaduras: "<10",
+        sAureus: "<10",
+      },
+    ]);
+  };
+
+  const removeFormRow = (idx: number) => {
+    setFRows((prev) => (prev.length <= 1 ? prev : prev.filter((_, i) => i !== idx)));
   };
 
   const deleteLote = (lote: string) => {
-    if (!confirm(`¿Eliminar todas las parrillas del lote ${lote}?`)) return;
+    if (!confirm(`¿Eliminar todas las ${unitPlural} del lote ${lote}?`)) return;
     const next = rows.filter((r) => r.lote !== lote);
     if (persist(next)) {
       showToast(`Lote ${lote} eliminado`);
@@ -355,6 +469,16 @@ export default function MicroRegistrosSlugPage() {
         </div>
         {vista === "lista" && (
           <div className="flex items-center gap-2 shrink-0">
+            {rows.length > 0 && (
+              <button
+                type="button"
+                onClick={() => downloadMicroCsv(`romex-micro-${mod.slug}.csv`, rows, unitLabel)}
+                className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 rounded-full text-[12.5px] font-medium"
+                style={{ border: "1px solid var(--md-outline)", color: "var(--md-on-surface-variant)" }}
+              >
+                <Download size={14} /> CSV
+              </button>
+            )}
             <button
               type="button"
               onClick={loadSeed}
@@ -456,7 +580,7 @@ export default function MicroRegistrosSlugPage() {
                       </div>
                       <p className="text-[12.5px] mt-0.5 truncate" style={{ color: "var(--md-on-surface-variant)" }}>
                         {fmtDate(l.fecha)}
-                        {l.analista ? ` · ${l.analista}` : ""} · {l.count} parrilla{l.count === 1 ? "" : "s"}
+                        {l.analista ? ` · ${l.analista}` : ""} · {l.count} {l.count === 1 ? unitLabel.toLowerCase() : unitPlural}
                       </p>
                     </div>
                   </button>
@@ -469,19 +593,68 @@ export default function MicroRegistrosSlugPage() {
         {vista === "detalle" && detalle && (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2">
-              <button type="button" onClick={() => liberarLote(detalle.lote)} className="h-9 px-4 rounded-full text-[13px] font-medium text-white" style={{ background: "var(--md-primary)" }}>
-                Liberar lote
+              {detalle.pendientes > 0 && (
+                <button type="button" onClick={() => liberarLote(detalle.lote)} className="h-9 px-4 rounded-full text-[13px] font-medium text-white" style={{ background: "var(--md-primary)" }}>
+                  Liberar lote
+                </button>
+              )}
+              {detalle.liberados > 0 && (
+                <button
+                  type="button"
+                  onClick={() => anularLiberacion(detalle.lote)}
+                  className="h-9 px-3.5 rounded-full text-[13px] font-medium inline-flex items-center gap-1.5"
+                  style={{ border: "1px solid var(--md-outline)", color: "var(--md-on-surface-variant)" }}
+                >
+                  <RotateCcw size={14} /> Anular liberación
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => downloadMicroCsv(`romex-micro-${mod.slug}-${detalle.lote}.csv`, detalle.items, unitLabel)}
+                className="h-9 px-3.5 rounded-full text-[13px] font-medium inline-flex items-center gap-1.5"
+                style={{ border: "1px solid var(--md-outline)", color: "var(--md-primary)" }}
+              >
+                <Download size={14} /> Exportar CSV
               </button>
               <button type="button" onClick={() => deleteLote(detalle.lote)} className="h-9 px-3 rounded-full text-[13px] font-medium inline-flex items-center gap-1.5" style={{ border: "1px solid var(--md-outline)", color: "var(--md-error)" }}>
                 <Trash2 size={14} /> Eliminar
               </button>
             </div>
 
+            {(() => {
+              const libRow = detalle.items.find((x) => x.liberado && (x.liberadoPor || x.fechaLiberacion));
+              const obsList = Array.from(new Set(detalle.items.map((x) => x.observaciones.trim()).filter(Boolean)));
+              if (!libRow && obsList.length === 0) return null;
+              return (
+                <div
+                  className="p-3.5 rounded-2xl border text-[12.5px] space-y-1"
+                  style={{
+                    background: "var(--md-surface-container-lowest)",
+                    borderColor: "color-mix(in srgb, var(--md-outline-variant) 55%, transparent)",
+                  }}
+                >
+                  {libRow && (
+                    <p style={{ color: "var(--md-on-surface)" }}>
+                      <span className="font-medium text-emerald-700">Liberado</span>
+                      {libRow.liberadoPor ? ` por ${libRow.liberadoPor}` : ""}
+                      {libRow.fechaLiberacion ? ` · ${fmtDate(libRow.fechaLiberacion)}` : ""}
+                    </p>
+                  )}
+                  {obsList.length > 0 && (
+                    <p style={{ color: "var(--md-on-surface-variant)" }}>
+                      <span className="font-medium" style={{ color: "var(--md-on-surface)" }}>Observaciones:</span>{" "}
+                      {obsList.join(" · ")}
+                    </p>
+                  )}
+                </div>
+              );
+            })()}
+
             <div className="overflow-x-auto rounded-2xl border" style={{ borderColor: "color-mix(in srgb, var(--md-outline-variant) 55%, transparent)" }}>
               <table className="w-full text-[12.5px] min-w-[720px]">
                 <thead>
                   <tr style={{ background: "var(--md-surface-container-low)", color: "var(--md-on-surface-variant)" }}>
-                    {["Parrilla", "F. aná.", "Turno", "RTAW", "Mohos", "C.tot", "E.coli", "Enterob.", "Levad.", "S.aur.", "Estado"].map((h) => (
+                    {[unitLabel, "F. aná.", "Turno", "RTAW", "Mohos", "C.tot", "E.coli", "Enterob.", "Levad.", "S.aur.", "Estado"].map((h) => (
                       <th key={h} className="text-left font-medium px-2.5 py-2.5 whitespace-nowrap">{h}</th>
                     ))}
                   </tr>
@@ -513,7 +686,7 @@ export default function MicroRegistrosSlugPage() {
         {vista === "nuevo" && (
           <div className="space-y-4 max-w-4xl">
             <p className="text-[13px]" style={{ color: "var(--md-on-surface-variant)" }}>
-              Completa el lote y los valores por parrilla. Usa números, &lt;10 o NPC.
+              Completa el lote y los valores por {unitLabel.toLowerCase()}. Usa números, &lt;10 o NPC.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Field label="Lote *">
@@ -535,15 +708,19 @@ export default function MicroRegistrosSlugPage() {
                   <option value="I-II">I-II</option>
                 </select>
               </Field>
+              <Field label="Observaciones">
+                <input className={inputCls} style={inputStyle} value={fObs} onChange={(e) => setFObs(e.target.value)} placeholder="Opcional" autoComplete="off" />
+              </Field>
             </div>
             <div className="overflow-x-auto rounded-2xl border" style={{ borderColor: "color-mix(in srgb, var(--md-outline-variant) 55%, transparent)" }}>
-              <table className="w-full text-[12.5px] min-w-[640px]">
+              <table className="w-full text-[12.5px] min-w-[660px]">
                 <thead>
                   <tr style={{ background: "var(--md-surface-container-low)", color: "var(--md-on-surface-variant)" }}>
-                    <th className="text-left font-medium px-2 py-2">Parrilla</th>
+                    <th className="text-left font-medium px-2 py-2">{unitLabel}</th>
                     {["RTAW", "Mohos", "C.tot", "E.coli", "Enterob.", "Levad.", "S.aur."].map((h) => (
                       <th key={h} className="text-left font-medium px-1 py-2">{h}</th>
                     ))}
+                    <th className="w-8" />
                   </tr>
                 </thead>
                 <tbody>
@@ -554,13 +731,36 @@ export default function MicroRegistrosSlugPage() {
                       </td>
                       {ASSAY_KEYS.map((key) => (
                         <td key={key} className="px-1 py-1">
-                          <input className="w-full h-9 px-2 rounded-lg border text-[12.5px] outline-none" style={inputStyle} value={r[key]} onChange={(e) => { const next = [...fRows]; next[i] = { ...next[i], [key]: e.target.value }; setFRows(next); }} placeholder="0 o &lt;10" />
+                          <input className="w-full h-9 px-2 rounded-lg border text-[12.5px] outline-none" style={inputStyle} value={r[key]} onChange={(e) => { const next = [...fRows]; next[i] = { ...next[i], [key]: e.target.value }; setFRows(next); }} placeholder="0 o <10" />
                         </td>
                       ))}
+                      <td className="px-1 py-1 text-center">
+                        {fRows.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => removeFormRow(i)}
+                            className="p-1.5 rounded-lg opacity-60 hover:opacity-100"
+                            title="Quitar fila"
+                            aria-label="Quitar fila"
+                          >
+                            <X size={14} />
+                          </button>
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
+            </div>
+            <div>
+              <button
+                type="button"
+                onClick={addFormRow}
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-[12.5px] font-medium"
+                style={{ border: "1px solid var(--md-outline)", color: "var(--md-primary)" }}
+              >
+                <Plus size={14} /> Agregar {unitLabel.toLowerCase()}
+              </button>
             </div>
             {saveError && (
               <p className="text-[13px] px-3 py-2 rounded-lg" style={{ background: "var(--md-error-container)", color: "var(--md-on-error-container)" }}>{saveError}</p>

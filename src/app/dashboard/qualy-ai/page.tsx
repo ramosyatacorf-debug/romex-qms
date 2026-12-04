@@ -9,6 +9,34 @@ import { Mic, MicOff, Volume2, VolumeX, Send, Sparkles } from "lucide-react";
 
 type Status = "idle" | "listening" | "thinking" | "speaking";
 
+interface SpeechRecognitionResultItem {
+  transcript: string;
+}
+
+interface SpeechRecognitionResult {
+  isFinal: boolean;
+  0: SpeechRecognitionResultItem;
+}
+
+interface SpeechRecognitionEventLike {
+  resultIndex: number;
+  results: ArrayLike<SpeechRecognitionResult>;
+}
+
+interface SpeechRecognitionLike {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  onstart: (() => void) | null;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+}
+
+type SpeechRecognitionCtor = new () => SpeechRecognitionLike;
+
 function speak(text: string, onEnd?: () => void) {
   if (typeof window === "undefined" || !window.speechSynthesis) {
     onEnd?.();
@@ -143,7 +171,7 @@ export default function QualyAIPage() {
   const [streamText, setStreamText] = useState("");
   const [lastUserMsg, setLastUserMsg] = useState("");
   const [providerLabel, setProviderLabel] = useState("");
-  const recognitionRef = useRef<any>(null);
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const statusRef = useRef<Status>("idle");
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -211,7 +239,10 @@ export default function QualyAIPage() {
   }, []);
 
   const startListening = () => {
-    const w = window as any;
+    const w = window as unknown as {
+      SpeechRecognition?: SpeechRecognitionCtor;
+      webkitSpeechRecognition?: SpeechRecognitionCtor;
+    };
     const SR = w.SpeechRecognition || w.webkitSpeechRecognition;
 
     if (!SR) {
@@ -234,7 +265,7 @@ export default function QualyAIPage() {
       setTranscript("");
     };
 
-    recognition.onresult = (event: any) => {
+    recognition.onresult = (event: SpeechRecognitionEventLike) => {
       let finalText = "";
       let interim = "";
       for (let i = event.resultIndex; i < event.results.length; i++) {

@@ -220,7 +220,7 @@ export default function QualyNucleus({
         const p = projected[i];
         const base = pointsRef.current[i];
         const pulse =
-          0.75 + 0.25 * Math.sin(t * (thinking ? 3.2 : 1.8) + base.pulse);
+          0.75 + 0.25 * Math.sin(t * (th ? 3.2 : 1.8) + base.pulse);
         const depthFactor = Math.max(0.2, (p.depth + 1) / 2);
         const r = (1.35 + act * 0.75) * p.scale * pulse;
 
