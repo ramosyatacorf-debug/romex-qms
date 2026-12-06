@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
-import { useParams, notFound } from "next/navigation";
+import { useParams } from "next/navigation";
 import {
   ArrowLeft,
   Plus,
@@ -198,8 +198,18 @@ export default function MicroRegistroSlugPage() {
   );
 
   if (!mod) {
-    notFound();
-    return null;
+    return (
+      <div className="min-h-screen flex items-center justify-center" style={{ background: "var(--md-surface)" }}>
+        <div className="text-center max-w-md px-4">
+          <Microscope size={40} className="mx-auto mb-3 text-slate-400" />
+          <h1 className="text-lg font-medium mb-2" style={{ color: "var(--md-on-surface)" }}>Módulo no encontrado</h1>
+          <p className="text-sm mb-4" style={{ color: "var(--md-on-surface-variant)" }}>El registro microbiológico solicitado no existe.</p>
+          <Link href="/dashboard/microbiologia/registros" className="inline-flex items-center gap-1 text-sky-600 text-sm">
+            <ArrowLeft size={16} /> Volver a registros
+          </Link>
+        </div>
+      </div>
+    );
   }
 
   if (!mod.ready) {
