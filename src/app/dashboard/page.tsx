@@ -81,6 +81,18 @@ export default function DashboardPage() {
       timeoutId = setTimeout(loadCounts, 0);
     }
 
+    // Actualizar conteos si cambian datos en otra pestaña/ventana
+    const onStorage = (e: StorageEvent) => {
+      if (!e.key) return;
+      const relevant =
+        e.key === "romex_guias_remision" ||
+        e.key.startsWith("romex_") ||
+        MICRO_MODULES.some((m) => m.storageKey === e.key) ||
+        FQ_MODULES.some((m) => m.storageKey === e.key);
+      if (relevant) loadCounts();
+    };
+    window.addEventListener("storage", onStorage);
+
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 2500);
     fetch("/api/qualy", { signal: controller.signal })
@@ -98,6 +110,7 @@ export default function DashboardPage() {
       cancelled = true;
       if (idleId != null && "cancelIdleCallback" in window) window.cancelIdleCallback(idleId);
       if (timeoutId != null) clearTimeout(timeoutId);
+      window.removeEventListener("storage", onStorage);
       controller.abort();
     };
   }, []);
