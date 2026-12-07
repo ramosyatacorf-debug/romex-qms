@@ -46,7 +46,7 @@ export default function ProductList({ selectedId, store, onSelect }: ProductList
                 <span
                   className={`text-[11px] font-mono px-1.5 py-0.5 rounded ${
                     active
-                      ? " exbg-white/20 text-white"
+                      ? "bg-white/20 text-white"
                       : "bg-[var(--md-surface-container)] text-[var(--md-on-surface-variant)]"
                   }`}
                 >
