@@ -142,7 +142,8 @@ const MODULOS: Modulo[] = [
 function useClock() {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
-    const t = setInterval(() => setNow(new Date()), 1000);
+    // 30s basta para fecha/hora; evita re-render del hub completo cada segundo
+    const t = setInterval(() => setNow(new Date()), 30_000);
     return () => clearInterval(t);
   }, []);
   return now;
