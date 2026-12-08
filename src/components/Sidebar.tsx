@@ -18,6 +18,7 @@ import {
   Warehouse,
   Activity,
   FlaskConical,
+  BarChart3,
 } from "lucide-react";
 import QualyIcon from "@/components/QualyIcon";
 import RomexLogo from "@/components/RomexLogo";
@@ -94,6 +95,10 @@ function PortalNav({ collapsed, pathname }: { collapsed: boolean; pathname: stri
 
       <NavLink href="/dashboard/fisico-quimico" active={pathname.startsWith("/dashboard/fisico-quimico")} collapsed={collapsed} external icon={<FlaskConical size={18} strokeWidth={1.8} className="shrink-0" />}>
         Físico Químico
+      </NavLink>
+
+      <NavLink href="/dashboard/estudio-vida-util" active={pathname.startsWith("/dashboard/estudio-vida-util")} collapsed={collapsed} external icon={<BarChart3 size={18} strokeWidth={1.8} className="shrink-0" />}>
+        Estudio de vida útil
       </NavLink>
 
       <NavLink href="/dashboard/qualy-ai" active={pathname.startsWith("/dashboard/qualy-ai")} collapsed={collapsed} icon={<QualyIcon size={18} className="shrink-0" />}>

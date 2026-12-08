@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { ArrowUpRight, Microscope, FlaskConical, FolderOpen, Sparkles, Gauge } from "lucide-react";
+import { ArrowUpRight, Microscope, FlaskConical, FolderOpen, Sparkles, Gauge, BarChart3 } from "lucide-react";
 
 interface ModuleCardProps {
   number: string;
   title: string;
   description?: string;
   href?: string;
-  icon?: "microscope" | "flask" | "folder" | "ai" | "press" | "empty";
+  icon?: "microscope" | "flask" | "folder" | "ai" | "press" | "chart" | "empty";
   status?: "ready" | "soon";
   newWindow?: boolean;
 }
@@ -17,6 +17,7 @@ const icons = {
   folder: FolderOpen,
   ai: Sparkles,
   press: Gauge,
+  chart: BarChart3,
   empty: null,
 };
 
@@ -45,6 +46,11 @@ const tone = {
     container: "bg-cyan-100 text-cyan-900",
     hover: "hover:shadow-[var(--md-elevation-2)] hover:border-cyan-200",
     label: "group-hover:text-cyan-800",
+  },
+  chart: {
+    container: "bg-emerald-100 text-emerald-900",
+    hover: "hover:shadow-[var(--md-elevation-2)] hover:border-emerald-200",
+    label: "group-hover:text-emerald-800",
   },
   empty: {
     container: "bg-[var(--md-surface-container)] text-[var(--md-on-surface-variant)]",

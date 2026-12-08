@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import Sidebar from "@/components/Sidebar";
 import ModuleCard from "@/components/ModuleCard";
 import { safeGetJSON } from "@/lib/safe-storage";
-import { FileText, Microscope, Sparkles, FlaskConical } from "lucide-react";
+import { FileText, Microscope, Sparkles, FlaskConical, BarChart3 } from "lucide-react";
 import { FQ_MODULES } from "@/lib/fq-modules";
 import { MICRO_MODULES } from "@/lib/micro-modules";
 
@@ -35,6 +35,7 @@ export default function DashboardPage() {
   const [guiasCount, setGuiasCount] = useState(0);
   const [microCount, setMicroCount] = useState(0);
   const [fqCount, setFqCount] = useState(0);
+  const [vidaUtilCount, setVidaUtilCount] = useState(0);
   const [qualyMode, setQualyMode] = useState<string>("Local");
 
   useEffect(() => {
@@ -44,7 +45,7 @@ export default function DashboardPage() {
       const guias = safeGetJSON<unknown[]>("romex_guias_remision", []);
       setGuiasCount(Array.isArray(guias) ? guias.length : 0);
 
-      const keys = [
+      const classicKeys = [
         "romex_enterobacterias",
         "romex_ambientes",
         "romex_sshh",
@@ -53,7 +54,7 @@ export default function DashboardPage() {
         "romex_monitoreo_ambiental",
       ];
       let total = 0;
-      for (const k of keys) {
+      for (const k of classicKeys) {
         const arr = safeGetJSON<unknown[]>(k, []);
         if (Array.isArray(arr)) total += arr.length;
       }
@@ -71,6 +72,16 @@ export default function DashboardPage() {
       const legacy = safeGetJSON<unknown[]>("romex_fisico_quimico", []);
       if (Array.isArray(legacy)) fqTotal += legacy.length;
       setFqCount(fqTotal);
+
+      // Conteos de Estudio de vida útil (entradas por producto)
+      const vida = safeGetJSON<{ entries?: Record<string, unknown[]> }>("romex_vida_util_multiyear_v2", {});
+      let vu = 0;
+      if (vida?.entries) {
+        for (const arr of Object.values(vida.entries)) {
+          if (Array.isArray(arr)) vu += arr.length;
+        }
+      }
+      setVidaUtilCount(vu);
     };
 
     let idleId: number | undefined;
@@ -80,6 +91,18 @@ export default function DashboardPage() {
     } else {
       timeoutId = setTimeout(loadCounts, 0);
     }
+
+    const onStorage = (e: StorageEvent) => {
+      if (!e.key) return;
+      const relevant =
+        e.key === "romex_guias_remision" ||
+        e.key === "romex_vida_util_multiyear_v2" ||
+        e.key.startsWith("romex_") ||
+        MICRO_MODULES.some((m) => m.storageKey === e.key) ||
+        FQ_MODULES.some((m) => m.storageKey === e.key);
+      if (relevant) loadCounts();
+    };
+    window.addEventListener("storage", onStorage);
 
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 2500);
@@ -98,6 +121,7 @@ export default function DashboardPage() {
       cancelled = true;
       if (idleId != null && "cancelIdleCallback" in window) window.cancelIdleCallback(idleId);
       if (timeoutId != null) clearTimeout(timeoutId);
+      window.removeEventListener("storage", onStorage);
       controller.abort();
     };
   }, []);
@@ -127,11 +151,12 @@ export default function DashboardPage() {
             <h2 className="text-[12px] font-medium uppercase tracking-[0.08em] mb-4" style={{ color: "var(--md-on-surface-variant)" }}>
               Estado del ecosistema
             </h2>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
               <StatusCard icon={<Microscope size={18} />} label="Registros Micro" value={microCount} hint="en este dispositivo" />
               <StatusCard icon={<FileText size={18} />} label="Guías de remisión" value={guiasCount} hint="archivos PDF" />
               <StatusCard icon={<Sparkles size={18} />} label="Qualy AI" value={qualyMode} hint={qualyMode === "Azure" ? "Azure OpenAI" : "sin Azure configurado"} />
               <StatusCard icon={<FlaskConical size={18} />} label="Físico Químico" value={fqCount} hint={`${FQ_MODULES.length} módulos`} />
+              <StatusCard icon={<BarChart3 size={18} />} label="Vida útil" value={vidaUtilCount} hint="controles mensuales" />
             </div>
           </section>
 
@@ -140,13 +165,14 @@ export default function DashboardPage() {
               <h2 className="text-[12px] font-medium uppercase tracking-[0.08em]" style={{ color: "var(--md-on-surface-variant)" }}>
                 Sistemas
               </h2>
-              <span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>4 activos</span>
+              <span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>5 activos</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 max-w-5xl">
               <ModuleCard number="01" title="Microbiología" description="Registros diarios del laboratorio: ambientes, higiene, plagas, almacenes y monitoreo" href="/dashboard/microbiologia" icon="microscope" status="ready" newWindow />
               <ModuleCard number="02" title="Gestión de Guías" description="Archivo de guías de remisión de cacao organizadas por año y mes" href="/dashboard/guias" icon="folder" status="ready" newWindow />
               <ModuleCard number="03" title="Qualy AI" description="Asistente del laboratorio para consultas rápidas del ecosistema" href="/dashboard/qualy-ai" icon="ai" status="ready" />
               <ModuleCard number="04" title="Físico Químico" description="Análisis por producto (Excel RRF) y Registro de Prensas Torta Disco — todo en un solo sistema" href="/dashboard/fisico-quimico" icon="flask" status="ready" newWindow />
+              <ModuleCard number="05" title="Estudio de vida útil" description="Comparativa multi-año base fija vs controles mensuales (Micro y Físico-químico) con gráfico 3D" href="/dashboard/estudio-vida-util" icon="chart" status="ready" newWindow />
             </div>
           </section>
         </div>
