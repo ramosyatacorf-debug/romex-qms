@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
@@ -8,7 +8,6 @@ import {
   Settings,
   PanelLeftClose,
   PanelLeft,
-  User,
   Microscope,
   FolderOpen,
   Folder,
@@ -31,6 +30,13 @@ interface SidebarProps {
   userName?: string;
   collapsed: boolean;
   onToggle: () => void;
+}
+
+function initialsFromName(name: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "U";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
 function NavLink({
@@ -60,7 +66,14 @@ function NavLink({
 
   if (external) {
     return (
-      <a href={href} target="_blank" rel="noopener noreferrer" title={typeof children === "string" ? children : undefined} className={className} style={style}>
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        title={typeof children === "string" ? children : undefined}
+        className={className}
+        style={style}
+      >
         {icon}
         {!collapsed && <span className="truncate">{children}</span>}
       </a>
@@ -78,42 +91,79 @@ function NavLink({
 function PortalNav({ collapsed, pathname }: { collapsed: boolean; pathname: string }) {
   return (
     <>
-      <NavLink href="/dashboard" active={pathname === "/dashboard"} collapsed={collapsed} icon={<Home size={18} strokeWidth={pathname === "/dashboard" ? 2.2 : 1.8} className="shrink-0" />}>
+      <NavLink
+        href="/dashboard"
+        active={pathname === "/dashboard"}
+        collapsed={collapsed}
+        icon={<Home size={18} strokeWidth={pathname === "/dashboard" ? 2.2 : 1.8} className="shrink-0" />}
+      >
         Portal
       </NavLink>
 
       {!collapsed && (
-        <p className="px-3 pt-5 pb-1.5 text-[11px] font-medium uppercase tracking-[0.08em]" style={{ color: "var(--md-on-surface-variant)" }}>
+        <p
+          className="px-3 pt-5 pb-1.5 text-[11px] font-medium uppercase tracking-[0.08em]"
+          style={{ color: "var(--md-on-surface-variant)" }}
+        >
           Sistemas
         </p>
       )}
       {collapsed && <div className="h-3" />}
 
-      <NavLink href="/dashboard/microbiologia" active={pathname.startsWith("/dashboard/microbiologia")} collapsed={collapsed} external icon={<Microscope size={18} strokeWidth={1.8} className="shrink-0" />}>
+      <NavLink
+        href="/dashboard/microbiologia"
+        active={pathname.startsWith("/dashboard/microbiologia")}
+        collapsed={collapsed}
+        external
+        icon={<Microscope size={18} strokeWidth={1.8} className="shrink-0" />}
+      >
         Microbiología
       </NavLink>
 
-      <NavLink href="/dashboard/guias" active={pathname.startsWith("/dashboard/guias")} collapsed={collapsed} external icon={<FolderOpen size={18} strokeWidth={1.8} className="shrink-0" />}>
+      <NavLink
+        href="/dashboard/guias"
+        active={pathname.startsWith("/dashboard/guias")}
+        collapsed={collapsed}
+        external
+        icon={<FolderOpen size={18} strokeWidth={1.8} className="shrink-0" />}
+      >
         Gestión de Guías
       </NavLink>
 
-      <NavLink href="/dashboard/fisico-quimico" active={pathname.startsWith("/dashboard/fisico-quimico")} collapsed={collapsed} external icon={<FlaskConical size={18} strokeWidth={1.8} className="shrink-0" />}>
+      <NavLink
+        href="/dashboard/fisico-quimico"
+        active={pathname.startsWith("/dashboard/fisico-quimico")}
+        collapsed={collapsed}
+        external
+        icon={<FlaskConical size={18} strokeWidth={1.8} className="shrink-0" />}
+      >
         Físico Químico
       </NavLink>
 
-      <NavLink href="/dashboard/estudio-vida-util" active={pathname.startsWith("/dashboard/estudio-vida-util")} collapsed={collapsed} external icon={<BarChart3 size={18} strokeWidth={1.8} className="shrink-0" />}>
+      <NavLink
+        href="/dashboard/estudio-vida-util"
+        active={pathname.startsWith("/dashboard/estudio-vida-util")}
+        collapsed={collapsed}
+        external
+        icon={<BarChart3 size={18} strokeWidth={1.8} className="shrink-0" />}
+      >
         Estudio de vida útil
       </NavLink>
 
-      <NavLink href="/dashboard/qualy-ai" active={pathname.startsWith("/dashboard/qualy-ai")} collapsed={collapsed} icon={<QualyIcon size={18} className="shrink-0" />}>
+      <NavLink
+        href="/dashboard/qualy-ai"
+        active={pathname.startsWith("/dashboard/qualy-ai")}
+        collapsed={collapsed}
+        icon={<QualyIcon size={18} className="shrink-0" />}
+      >
         Qualy AI
       </NavLink>
     </>
   );
 }
 
-/** Guías: archivo documental — sección "Navegación" (no "Área de análisis"). */
-function GuideNav({ collapsed }: { collapsed: boolean }) {
+/** Guías: archivo documental — sección "Navegación". */
+function GuideNavInner({ collapsed }: { collapsed: boolean }) {
   const searchParams = useSearchParams();
   const vista = searchParams.get("vista") || "inicio";
 
@@ -163,6 +213,20 @@ function GuideNav({ collapsed }: { collapsed: boolean }) {
         Buscar
       </NavLink>
     </>
+  );
+}
+
+function GuideNav({ collapsed }: { collapsed: boolean }) {
+  return (
+    <Suspense
+      fallback={
+        <NavLink href="/dashboard/guias" active collapsed={collapsed} icon={<FolderOpen size={17} className="shrink-0" />}>
+          Gestión de Guías
+        </NavLink>
+      }
+    >
+      <GuideNavInner collapsed={collapsed} />
+    </Suspense>
   );
 }
 
@@ -216,7 +280,17 @@ function MicroNav({ collapsed, pathname }: { collapsed: boolean; pathname: strin
 
 function ClipboardIcon() {
   return (
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+    <svg
+      width="17"
+      height="17"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="shrink-0"
+    >
       <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
       <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
     </svg>
@@ -231,7 +305,10 @@ function FqNav({ collapsed, pathname }: { collapsed: boolean; pathname: string }
       <Link
         href="/dashboard"
         title="Volver al portal QMS"
-        className={"flex items-center gap-3 px-3 py-2.5 text-[13px] font-medium transition-colors mb-2 " + (collapsed ? "justify-center px-0" : "")}
+        className={
+          "flex items-center gap-3 px-3 py-2.5 text-[13px] font-medium transition-colors mb-2 " +
+          (collapsed ? "justify-center px-0" : "")
+        }
         style={{ color: "var(--md-on-surface-variant)", borderRadius: "var(--md-radius-full)" }}
       >
         <LayoutDashboard size={17} className="shrink-0" />
@@ -302,6 +379,7 @@ export default function Sidebar({ userName = "Rodrigo Ramos Yataco", collapsed, 
   const isQualy = pathname.startsWith("/dashboard/qualy-ai");
   const isGuide = pathname.startsWith("/dashboard/guias");
   const isPortal = pathname === "/dashboard";
+  const initials = initialsFromName(userName);
 
   return (
     <aside
@@ -311,7 +389,10 @@ export default function Sidebar({ userName = "Rodrigo Ramos Yataco", collapsed, 
         borderRight: "1px solid color-mix(in srgb, var(--md-outline-variant) 55%, transparent)",
       }}
     >
-      <div className="h-[72px] flex items-center gap-2 px-3" style={{ borderBottom: "1px solid color-mix(in srgb, var(--md-outline-variant) 45%, transparent)" }}>
+      <div
+        className="h-[72px] flex items-center gap-2 px-3"
+        style={{ borderBottom: "1px solid color-mix(in srgb, var(--md-outline-variant) 45%, transparent)" }}
+      >
         {!collapsed && (
           <Link href="/dashboard" className="flex-1 flex items-center min-w-0 py-1">
             <RomexLogo width={180} height={48} className="w-full max-h-11" blendWhite priority />
@@ -336,33 +417,46 @@ export default function Sidebar({ userName = "Rodrigo Ramos Yataco", collapsed, 
         {isQualy && <QualyNav collapsed={collapsed} />}
       </nav>
 
-      <div className="p-2.5 space-y-1" style={{ borderTop: "1px solid color-mix(in srgb, var(--md-outline-variant) 45%, transparent)" }}>
+      <div
+        className="p-2.5"
+        style={{ borderTop: "1px solid color-mix(in srgb, var(--md-outline-variant) 45%, transparent)" }}
+      >
         {isPortal && (
           <Link
             href="/dashboard"
             title="Configuraciones"
-            className={`flex items-center gap-3 px-3 py-2.5 text-[13.5px] font-medium transition-colors hover:bg-[var(--md-surface-container)] ${collapsed ? "justify-center px-0" : ""}`}
+            className={`flex items-center gap-3 px-3 py-2.5 text-[13.5px] font-medium transition-colors hover:bg-[var(--md-surface-container)] mb-0.5 ${collapsed ? "justify-center px-0" : ""}`}
             style={{ color: "var(--md-on-surface-variant)", borderRadius: "var(--md-radius-full)" }}
           >
             <Settings size={18} strokeWidth={1.8} className="shrink-0" />
             {!collapsed && <span>Configuraciones</span>}
           </Link>
         )}
-        <div className={`flex items-center gap-3 px-3 py-2.5 ${collapsed ? "justify-center px-0" : ""}`} title={userName}>
+        {/* Avatar limpio: solo iniciales, sin icono de persona ni rayo */}
+        <div
+          className={`flex items-center gap-3 px-3 py-2 ${collapsed ? "justify-center px-0" : ""}`}
+          title={userName}
+        >
           <div
-            className="w-8 h-8 flex items-center justify-center shrink-0"
+            className="w-8 h-8 flex items-center justify-center shrink-0 text-[12px] font-semibold tracking-wide"
             style={{
               borderRadius: "var(--md-radius-full)",
-              background: "var(--md-primary-container)",
-              color: "var(--md-on-primary-container)",
+              background: "var(--md-secondary-container)",
+              color: "var(--md-on-secondary-container)",
             }}
+            aria-hidden
           >
-            <User size={15} />
+            {initials}
           </div>
           {!collapsed && (
-            <p className="text-[13px] font-medium truncate" style={{ color: "var(--md-on-surface)" }}>
-              {userName}
-            </p>
+            <div className="min-w-0 flex-1">
+              <p className="text-[13px] font-medium truncate leading-tight" style={{ color: "var(--md-on-surface)" }}>
+                {userName}
+              </p>
+              <p className="text-[11px] truncate" style={{ color: "var(--md-on-surface-variant)" }}>
+                Laboratorio
+              </p>
+            </div>
           )}
         </div>
       </div>
