@@ -3,12 +3,12 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import {
-  Home,
-  LogOut,
+  LayoutDashboard,
   PanelLeft,
   PanelLeftClose,
   FlaskConical,
   Microscope,
+  Home,
 } from "lucide-react";
 import RomexLogo from "@/components/RomexLogo";
 import type { AreaMode } from "@/lib/vida-util/types";
@@ -31,7 +31,10 @@ export default function SideNav({ collapsed, area, onToggle, onAreaChange }: Sid
         borderColor: "color-mix(in srgb, var(--md-outline-variant) 55%, transparent)",
       }}
     >
-      <div className="h-[72px] px-3 flex items-center gap-2 border-b" style={{ borderColor: "color-mix(in srgb, var(--md-outline-variant) 45%, transparent)" }}>
+      <div
+        className="h-[72px] px-3 flex items-center gap-2 border-b"
+        style={{ borderColor: "color-mix(in srgb, var(--md-outline-variant) 45%, transparent)" }}
+      >
         {!collapsed && (
           <Link href="/dashboard" className="flex-1 flex items-center min-w-0 py-1">
             <RomexLogo width={180} height={48} className="w-full max-h-11" blendWhite priority />
@@ -48,12 +51,21 @@ export default function SideNav({ collapsed, area, onToggle, onAreaChange }: Sid
       </div>
 
       <nav className="flex-1 py-4 px-2.5 space-y-0.5 overflow-y-auto">
-        <NavItem href="/dashboard" icon={<Home size={17} />} label="Portal" collapsed={collapsed} />
+        {/* Único enlace al portal: donde antes estaba la casita "Portal" */}
+        <NavItem
+          href="/dashboard"
+          icon={<LayoutDashboard size={17} />}
+          label="Portal QMS"
+          collapsed={collapsed}
+        />
+
         {!collapsed && (
           <p className="px-3 pt-4 pb-1.5 text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--md-on-surface-variant)]">
             Área de análisis
           </p>
         )}
+        {collapsed && <div className="h-3" />}
+
         <NavItem
           href="/dashboard/estudio-vida-util"
           icon={<Home size={17} />}
@@ -75,14 +87,6 @@ export default function SideNav({ collapsed, area, onToggle, onAreaChange }: Sid
           collapsed={collapsed}
           onClick={() => onAreaChange("micro")}
         />
-        <div className="pt-2">
-          <NavItem
-            href="/dashboard"
-            icon={<LogOut size={17} />}
-            label="Portal QMS"
-            collapsed={collapsed}
-          />
-        </div>
       </nav>
 
       <div
