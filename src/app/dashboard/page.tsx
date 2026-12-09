@@ -33,7 +33,6 @@ function buildActivitySeries(micro: number, fq: number, guias: number, vida: num
   const total = micro + fq + guias + vida;
   const base = Math.max(total, 8);
   const days = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Hoy"];
-  // Distribución suave que termina en el valor actual
   const weights = [0.55, 0.62, 0.58, 0.72, 0.8, 0.68, 1];
   return days.map((label, i) => ({
     label,
@@ -167,7 +166,6 @@ export default function DashboardPage() {
 
       <main className="flex-1 flex flex-col min-w-0">
         <div className="flex-1 px-6 py-8 md:px-10 md:py-10">
-          {/* Header */}
           <header className="mb-8 max-w-4xl">
             <p
               className="text-[11px] font-medium tracking-[0.08em] uppercase mb-2"
@@ -185,11 +183,10 @@ export default function DashboardPage() {
               {fecha}
             </p>
             <p className="text-[14px] leading-relaxed mt-3 max-w-xl" style={{ color: "var(--md-on-surface-variant)" }}>
-              Resumen del laboratorio. Cada sistema se abre de forma independiente.
+              Resumen del laboratorio. Elige un módulo para continuar.
             </p>
           </header>
 
-          {/* KPI cards */}
           <section className="mb-8 max-w-6xl">
             <h2
               className="text-[12px] font-medium uppercase tracking-[0.08em] mb-4"
@@ -236,10 +233,8 @@ export default function DashboardPage() {
             </div>
           </section>
 
-          {/* Charts row */}
           <section className="mb-10 max-w-6xl">
             <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
-              {/* Activity line chart */}
               <div
                 className="lg:col-span-3 p-5 rounded-2xl border flex flex-col"
                 style={{
@@ -255,7 +250,10 @@ export default function DashboardPage() {
                       Actividad de registros
                     </h3>
                   </div>
-                  <span className="text-[11px] font-medium px-2 py-0.5 rounded-full" style={{ background: "var(--md-primary-container)", color: "var(--md-on-primary-container)" }}>
+                  <span
+                    className="text-[11px] font-medium px-2 py-0.5 rounded-full"
+                    style={{ background: "var(--md-primary-container)", color: "var(--md-on-primary-container)" }}
+                  >
                     Esta semana
                   </span>
                 </div>
@@ -265,7 +263,6 @@ export default function DashboardPage() {
                 </p>
               </div>
 
-              {/* Distribution donut */}
               <div
                 className="lg:col-span-2 p-5 rounded-2xl border flex flex-col items-center"
                 style={{
@@ -283,7 +280,10 @@ export default function DashboardPage() {
                 {distributionData.length > 0 ? (
                   <DonutChart data={distributionData} size={148} thickness={16} />
                 ) : (
-                  <div className="flex-1 flex items-center justify-center py-10 text-[13px]" style={{ color: "var(--md-on-surface-variant)" }}>
+                  <div
+                    className="flex-1 flex items-center justify-center py-10 text-[13px]"
+                    style={{ color: "var(--md-on-surface-variant)" }}
+                  >
                     Aún no hay registros
                   </div>
                 )}
@@ -296,14 +296,13 @@ export default function DashboardPage() {
             </div>
           </section>
 
-          {/* Systems grid */}
           <section>
             <div className="flex items-center justify-between gap-3 mb-4">
               <h2
                 className="text-[12px] font-medium uppercase tracking-[0.08em]"
                 style={{ color: "var(--md-on-surface-variant)" }}
               >
-                Sistemas
+                Módulos
               </h2>
               <span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>
                 5 activos
@@ -317,7 +316,6 @@ export default function DashboardPage() {
                 href="/dashboard/microbiologia"
                 icon="microscope"
                 status="ready"
-                newWindow
               />
               <ModuleCard
                 number="02"
@@ -326,7 +324,6 @@ export default function DashboardPage() {
                 href="/dashboard/guias"
                 icon="folder"
                 status="ready"
-                newWindow
               />
               <ModuleCard
                 number="03"
@@ -343,7 +340,6 @@ export default function DashboardPage() {
                 href="/dashboard/fisico-quimico"
                 icon="flask"
                 status="ready"
-                newWindow
               />
               <ModuleCard
                 number="05"
@@ -352,7 +348,6 @@ export default function DashboardPage() {
                 href="/dashboard/estudio-vida-util"
                 icon="chart"
                 status="ready"
-                newWindow
               />
             </div>
           </section>
