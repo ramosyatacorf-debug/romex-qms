@@ -51,7 +51,6 @@ export default function SideNav({ collapsed, area, onToggle, onAreaChange }: Sid
       </div>
 
       <nav className="flex-1 py-4 px-2.5 space-y-0.5 overflow-y-auto">
-        {/* Único enlace al portal: donde antes estaba la casita "Portal" */}
         <NavItem
           href="/dashboard"
           icon={<LayoutDashboard size={17} />}
@@ -93,13 +92,22 @@ export default function SideNav({ collapsed, area, onToggle, onAreaChange }: Sid
         className="px-3 py-3 border-t"
         style={{ borderColor: "color-mix(in srgb, var(--md-outline-variant) 45%, transparent)" }}
       >
-        <div className={`flex items-center gap-2.5 px-2 py-2 rounded-xl ${collapsed ? "justify-center" : ""}`}>
-          <div className="w-8 h-8 rounded-full bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)] flex items-center justify-center text-[12px] font-semibold shrink-0">
-            R
+        <div className={`flex items-center gap-2.5 px-2 py-2 ${collapsed ? "justify-center" : ""}`}>
+          <div
+            className="w-8 h-8 rounded-full flex items-center justify-center text-[12px] font-semibold tracking-wide shrink-0"
+            style={{
+              background: "var(--md-secondary-container)",
+              color: "var(--md-on-secondary-container)",
+            }}
+            aria-hidden
+          >
+            RR
           </div>
           {!collapsed && (
             <div className="min-w-0 flex-1">
-              <p className="text-[12.5px] font-medium text-[var(--md-on-surface)] truncate">Usuario</p>
+              <p className="text-[12.5px] font-medium text-[var(--md-on-surface)] truncate leading-tight">
+                Rodrigo Ramos Yataco
+              </p>
               <p className="text-[11px] text-[var(--md-on-surface-variant)]">Laboratorio</p>
             </div>
           )}
@@ -132,9 +140,7 @@ function NavItem({
 
   const inner = (
     <>
-      <span className={active ? "text-[var(--md-primary)]" : "text-[var(--md-on-surface-variant)]"}>
-        {icon}
-      </span>
+      <span className={active ? "text-[var(--md-primary)]" : "text-[var(--md-on-surface-variant)]"}>{icon}</span>
       {!collapsed && <span className="flex-1 truncate">{label}</span>}
     </>
   );
