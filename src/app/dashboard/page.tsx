@@ -73,7 +73,6 @@ export default function DashboardPage() {
       if (Array.isArray(legacy)) fqTotal += legacy.length;
       setFqCount(fqTotal);
 
-      // Conteos de Estudio de vida útil (entradas por producto)
       const vida = safeGetJSON<{ entries?: Record<string, unknown[]> }>("romex_vida_util_multiyear_v2", {});
       let vu = 0;
       if (vida?.entries) {
@@ -104,6 +103,9 @@ export default function DashboardPage() {
     };
     window.addEventListener("storage", onStorage);
 
+    const onFocus = () => loadCounts();
+    window.addEventListener("focus", onFocus);
+
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 2500);
     fetch("/api/qualy", { signal: controller.signal })
@@ -122,6 +124,7 @@ export default function DashboardPage() {
       if (idleId != null && "cancelIdleCallback" in window) window.cancelIdleCallback(idleId);
       if (timeoutId != null) clearTimeout(timeoutId);
       window.removeEventListener("storage", onStorage);
+      window.removeEventListener("focus", onFocus);
       controller.abort();
     };
   }, []);
