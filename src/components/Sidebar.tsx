@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import {
   Home,
   Settings,
@@ -11,6 +11,8 @@ import {
   User,
   Microscope,
   FolderOpen,
+  Folder,
+  Search,
   Thermometer,
   Bug,
   FileText,
@@ -19,6 +21,7 @@ import {
   Activity,
   FlaskConical,
   BarChart3,
+  LayoutDashboard,
 } from "lucide-react";
 import QualyIcon from "@/components/QualyIcon";
 import RomexLogo from "@/components/RomexLogo";
@@ -109,15 +112,55 @@ function PortalNav({ collapsed, pathname }: { collapsed: boolean; pathname: stri
   );
 }
 
-function GuideNav({ collapsed, pathname }: { collapsed: boolean; pathname: string }) {
+/** Guías: archivo documental — sección "Navegación" (no "Área de análisis"). */
+function GuideNav({ collapsed }: { collapsed: boolean }) {
+  const searchParams = useSearchParams();
+  const vista = searchParams.get("vista") || "inicio";
+
   return (
     <>
-      <NavLink href="/dashboard" active={false} collapsed={collapsed} icon={<Home size={17} className="shrink-0" />}>
-        Portal
+      <NavLink
+        href="/dashboard"
+        active={false}
+        collapsed={collapsed}
+        icon={<LayoutDashboard size={17} className="shrink-0" />}
+      >
+        Portal QMS
       </NavLink>
-      {!collapsed && <p className="px-3 pt-4 pb-1.5 text-[11px] font-medium uppercase tracking-[0.08em]" style={{ color: "var(--md-on-surface-variant)" }}>Área de análisis</p>}
-      <NavLink href="/dashboard/guias" active={pathname.startsWith("/dashboard/guias")} collapsed={collapsed} icon={<FolderOpen size={17} className="shrink-0" />}>
-        Gestión de Guías
+
+      {!collapsed && (
+        <p
+          className="px-3 pt-4 pb-1.5 text-[11px] font-medium uppercase tracking-[0.08em]"
+          style={{ color: "var(--md-on-surface-variant)" }}
+        >
+          Navegación
+        </p>
+      )}
+      {collapsed && <div className="h-3" />}
+
+      <NavLink
+        href="/dashboard/guias?vista=inicio"
+        active={vista === "inicio"}
+        collapsed={collapsed}
+        icon={<Home size={17} className="shrink-0" />}
+      >
+        Inicio
+      </NavLink>
+      <NavLink
+        href="/dashboard/guias?vista=carpetas"
+        active={vista === "carpetas"}
+        collapsed={collapsed}
+        icon={<Folder size={17} className="shrink-0" />}
+      >
+        Carpetas
+      </NavLink>
+      <NavLink
+        href="/dashboard/guias?vista=buscar"
+        active={vista === "buscar"}
+        collapsed={collapsed}
+        icon={<Search size={17} className="shrink-0" />}
+      >
+        Buscar
       </NavLink>
     </>
   );
@@ -137,17 +180,28 @@ function MicroNav({ collapsed, pathname }: { collapsed: boolean; pathname: strin
     { href: "/dashboard/microbiologia/grano", label: "Grano", icon: <Package size={17} className="shrink-0" /> },
   ];
 
-  const current = items.find((item) => item.exact ? pathname === item.href : pathname.startsWith(item.href));
+  const current = items.find((item) => (item.exact ? pathname === item.href : pathname.startsWith(item.href)));
   const isModuleHome = pathname === "/dashboard/microbiologia";
 
   return (
     <>
-      <Link href="/dashboard" title="Volver al portal QMS" className={`flex items-center gap-3 px-3 py-2.5 text-[13px] font-medium transition-colors mb-2 ${collapsed ? "justify-center px-0" : ""}`} style={{ color: "var(--md-on-surface-variant)", borderRadius: "var(--md-radius-full)" }}>
-        <Home size={17} className="shrink-0" />
-        {!collapsed && <span>Portal</span>}
+      <Link
+        href="/dashboard"
+        title="Volver al portal QMS"
+        className={`flex items-center gap-3 px-3 py-2.5 text-[13px] font-medium transition-colors mb-2 ${collapsed ? "justify-center px-0" : ""}`}
+        style={{ color: "var(--md-on-surface-variant)", borderRadius: "var(--md-radius-full)" }}
+      >
+        <LayoutDashboard size={17} className="shrink-0" />
+        {!collapsed && <span>Portal QMS</span>}
       </Link>
 
-      {!collapsed && <div className="px-3 py-2 mb-1"><p className="text-[11px] font-medium uppercase tracking-[0.08em]" style={{ color: "var(--md-on-surface-variant)" }}>Área de análisis</p></div>}
+      {!collapsed && (
+        <div className="px-3 py-2 mb-1">
+          <p className="text-[11px] font-medium uppercase tracking-[0.08em]" style={{ color: "var(--md-on-surface-variant)" }}>
+            Área de análisis
+          </p>
+        </div>
+      )}
       {(isModuleHome ? items : current ? [current] : []).map((item) => {
         const active = item.exact ? pathname === item.href : pathname.startsWith(item.href);
         return (
@@ -180,11 +234,21 @@ function FqNav({ collapsed, pathname }: { collapsed: boolean; pathname: string }
         className={"flex items-center gap-3 px-3 py-2.5 text-[13px] font-medium transition-colors mb-2 " + (collapsed ? "justify-center px-0" : "")}
         style={{ color: "var(--md-on-surface-variant)", borderRadius: "var(--md-radius-full)" }}
       >
-        <Home size={17} className="shrink-0" />
-        {!collapsed && <span>Portal</span>}
+        <LayoutDashboard size={17} className="shrink-0" />
+        {!collapsed && <span>Portal QMS</span>}
       </Link>
-      {!collapsed && <div className="px-3 py-2 mb-1"><p className="text-[11px] font-medium uppercase tracking-[0.08em]" style={{ color: "var(--md-on-surface-variant)" }}>Área de análisis</p></div>}
-      {isModuleHome && <NavLink href="/dashboard/fisico-quimico" active collapsed={collapsed} icon={<Home size={17} className="shrink-0" />}>Inicio</NavLink>}
+      {!collapsed && (
+        <div className="px-3 py-2 mb-1">
+          <p className="text-[11px] font-medium uppercase tracking-[0.08em]" style={{ color: "var(--md-on-surface-variant)" }}>
+            Área de análisis
+          </p>
+        </div>
+      )}
+      {isModuleHome && (
+        <NavLink href="/dashboard/fisico-quimico" active collapsed={collapsed} icon={<Home size={17} className="shrink-0" />}>
+          Inicio
+        </NavLink>
+      )}
       {(isModuleHome ? FQ_MODULES : current ? [current] : []).map((module) => {
         const href = "/dashboard/fisico-quimico/" + module.slug;
         return (
@@ -206,14 +270,21 @@ function FqNav({ collapsed, pathname }: { collapsed: boolean; pathname: string }
 function QualyNav({ collapsed }: { collapsed: boolean }) {
   return (
     <>
-      <Link href="/dashboard" title="Volver al portal QMS" className={`flex items-center gap-3 px-3 py-2.5 text-[13px] font-medium transition-colors mb-2 ${collapsed ? "justify-center px-0" : ""}`} style={{ color: "var(--md-on-surface-variant)", borderRadius: "var(--md-radius-full)" }}>
-        <Home size={17} className="shrink-0" />
-        {!collapsed && <span>Portal</span>}
+      <Link
+        href="/dashboard"
+        title="Volver al portal QMS"
+        className={`flex items-center gap-3 px-3 py-2.5 text-[13px] font-medium transition-colors mb-2 ${collapsed ? "justify-center px-0" : ""}`}
+        style={{ color: "var(--md-on-surface-variant)", borderRadius: "var(--md-radius-full)" }}
+      >
+        <LayoutDashboard size={17} className="shrink-0" />
+        {!collapsed && <span>Portal QMS</span>}
       </Link>
 
       {!collapsed && (
         <div className="px-3 py-2 mb-1">
-          <p className="text-[11px] font-medium uppercase tracking-[0.08em]" style={{ color: "var(--md-on-surface-variant)" }}>Área de análisis</p>
+          <p className="text-[11px] font-medium uppercase tracking-[0.08em]" style={{ color: "var(--md-on-surface-variant)" }}>
+            Asistente
+          </p>
         </div>
       )}
 
@@ -246,14 +317,20 @@ export default function Sidebar({ userName = "Rodrigo Ramos Yataco", collapsed, 
             <RomexLogo width={180} height={48} className="w-full max-h-11" blendWhite priority />
           </Link>
         )}
-        <button type="button" onClick={onToggle} className={`p-2 transition-colors shrink-0 hover:bg-[var(--md-surface-container)] ${collapsed ? "mx-auto" : ""}`} style={{ color: "var(--md-on-surface-variant)", borderRadius: "var(--md-radius-full)" }} title={collapsed ? "Expandir menú" : "Ocultar menú"}>
+        <button
+          type="button"
+          onClick={onToggle}
+          className={`p-2 transition-colors shrink-0 hover:bg-[var(--md-surface-container)] ${collapsed ? "mx-auto" : ""}`}
+          style={{ color: "var(--md-on-surface-variant)", borderRadius: "var(--md-radius-full)" }}
+          title={collapsed ? "Expandir menú" : "Ocultar menú"}
+        >
           {collapsed ? <PanelLeft size={18} /> : <PanelLeftClose size={18} />}
         </button>
       </div>
 
       <nav className="flex-1 py-4 px-2.5 space-y-0.5 overflow-y-auto">
         {isPortal && <PortalNav collapsed={collapsed} pathname={pathname} />}
-        {isGuide && <GuideNav collapsed={collapsed} pathname={pathname} />}
+        {isGuide && <GuideNav collapsed={collapsed} />}
         {isMicro && <MicroNav collapsed={collapsed} pathname={pathname} />}
         {isFq && <FqNav collapsed={collapsed} pathname={pathname} />}
         {isQualy && <QualyNav collapsed={collapsed} />}
@@ -261,17 +338,31 @@ export default function Sidebar({ userName = "Rodrigo Ramos Yataco", collapsed, 
 
       <div className="p-2.5 space-y-1" style={{ borderTop: "1px solid color-mix(in srgb, var(--md-outline-variant) 45%, transparent)" }}>
         {isPortal && (
-          <Link href="/dashboard" title="Configuraciones" className={`flex items-center gap-3 px-3 py-2.5 text-[13.5px] font-medium transition-colors hover:bg-[var(--md-surface-container)] ${collapsed ? "justify-center px-0" : ""}`} style={{ color: "var(--md-on-surface-variant)", borderRadius: "var(--md-radius-full)" }}>
+          <Link
+            href="/dashboard"
+            title="Configuraciones"
+            className={`flex items-center gap-3 px-3 py-2.5 text-[13.5px] font-medium transition-colors hover:bg-[var(--md-surface-container)] ${collapsed ? "justify-center px-0" : ""}`}
+            style={{ color: "var(--md-on-surface-variant)", borderRadius: "var(--md-radius-full)" }}
+          >
             <Settings size={18} strokeWidth={1.8} className="shrink-0" />
             {!collapsed && <span>Configuraciones</span>}
           </Link>
         )}
         <div className={`flex items-center gap-3 px-3 py-2.5 ${collapsed ? "justify-center px-0" : ""}`} title={userName}>
-          <div className="w-8 h-8 flex items-center justify-center shrink-0" style={{ borderRadius: "var(--md-radius-full)", background: "var(--md-primary-container)", color: "var(--md-on-primary-container)" }}>
+          <div
+            className="w-8 h-8 flex items-center justify-center shrink-0"
+            style={{
+              borderRadius: "var(--md-radius-full)",
+              background: "var(--md-primary-container)",
+              color: "var(--md-on-primary-container)",
+            }}
+          >
             <User size={15} />
           </div>
           {!collapsed && (
-            <p className="text-[13px] font-medium truncate" style={{ color: "var(--md-on-surface)" }}>{userName}</p>
+            <p className="text-[13px] font-medium truncate" style={{ color: "var(--md-on-surface)" }}>
+              {userName}
+            </p>
           )}
         </div>
       </div>
