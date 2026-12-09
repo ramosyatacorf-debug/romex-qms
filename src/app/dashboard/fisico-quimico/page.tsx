@@ -1,13 +1,11 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useState, useCallback } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import {
-  ArrowRight,
+  ArrowUpRight,
   FlaskConical,
-  CalendarDays,
-  Clock,
   Beaker,
   Droplets,
   Disc3,
@@ -24,55 +22,37 @@ import DashboardShell from "@/components/DashboardShell";
 import { importAllFqData, type ImportResult } from "@/lib/fq-import";
 
 const ICONS: Record<string, ReactNode> = {
-  "torta-trozada": <Beaker size={26} strokeWidth={1.6} />,
-  "torta-alcalina": <FlaskConical size={26} strokeWidth={1.6} />,
-  cocoa: <Leaf size={26} strokeWidth={1.6} />,
-  "nibs-cascara": <Leaf size={26} strokeWidth={1.6} />,
-  manteca: <Droplets size={26} strokeWidth={1.6} />,
-  licor: <Beaker size={26} strokeWidth={1.6} />,
-  prensa: <Disc3 size={26} strokeWidth={1.6} />,
-  "registro-prensas": <Gauge size={26} strokeWidth={1.6} />,
-  "validacion-licor": <ClipboardCheck size={26} strokeWidth={1.6} />,
-  "grasa-nirs": <LineChart size={26} strokeWidth={1.6} />,
-  "grasa-pt": <Percent size={26} strokeWidth={1.6} />,
+  "torta-trozada": <Beaker size={18} strokeWidth={1.7} />,
+  "torta-alcalina": <FlaskConical size={18} strokeWidth={1.7} />,
+  cocoa: <Leaf size={18} strokeWidth={1.7} />,
+  "nibs-cascara": <Leaf size={18} strokeWidth={1.7} />,
+  manteca: <Droplets size={18} strokeWidth={1.7} />,
+  licor: <Beaker size={18} strokeWidth={1.7} />,
+  prensa: <Disc3 size={18} strokeWidth={1.7} />,
+  "registro-prensas": <Gauge size={18} strokeWidth={1.7} />,
+  "validacion-licor": <ClipboardCheck size={18} strokeWidth={1.7} />,
+  "grasa-nirs": <LineChart size={18} strokeWidth={1.7} />,
+  "grasa-pt": <Percent size={18} strokeWidth={1.7} />,
 };
 
-const COLORS: Record<string, { bg: string; color: string; arrow: string }> = {
-  "torta-trozada": { bg: "bg-blue-100", color: "text-blue-600", arrow: "bg-blue-500" },
-  "torta-alcalina": { bg: "bg-indigo-100", color: "text-indigo-600", arrow: "bg-indigo-500" },
-  cocoa: { bg: "bg-amber-100", color: "text-amber-700", arrow: "bg-amber-500" },
-  "nibs-cascara": { bg: "bg-orange-100", color: "text-orange-700", arrow: "bg-orange-500" },
-  manteca: { bg: "bg-yellow-100", color: "text-yellow-700", arrow: "bg-yellow-500" },
-  licor: { bg: "bg-rose-100", color: "text-rose-600", arrow: "bg-rose-500" },
-  prensa: { bg: "bg-blue-100", color: "text-blue-600", arrow: "bg-blue-500" },
-  "registro-prensas": { bg: "bg-blue-100", color: "text-blue-700", arrow: "bg-blue-600" },
-  "validacion-licor": { bg: "bg-emerald-100", color: "text-emerald-600", arrow: "bg-emerald-500" },
-  "grasa-nirs": { bg: "bg-cyan-100", color: "text-cyan-700", arrow: "bg-cyan-500" },
-  "grasa-pt": { bg: "bg-teal-100", color: "text-teal-700", arrow: "bg-teal-500" },
+const TONES: Record<string, string> = {
+  "torta-trozada": "bg-blue-100 text-blue-900",
+  "torta-alcalina": "bg-indigo-100 text-indigo-900",
+  cocoa: "bg-amber-100 text-amber-900",
+  "nibs-cascara": "bg-orange-100 text-orange-900",
+  manteca: "bg-yellow-100 text-yellow-900",
+  licor: "bg-rose-100 text-rose-900",
+  prensa: "bg-sky-100 text-sky-900",
+  "registro-prensas": "bg-blue-100 text-blue-900",
+  "validacion-licor": "bg-emerald-100 text-emerald-900",
+  "grasa-nirs": "bg-cyan-100 text-cyan-900",
+  "grasa-pt": "bg-teal-100 text-teal-900",
 };
-
-function useClock() {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    // 30s basta para fecha/hora; evita re-render cada segundo del hub completo
-    const t = setInterval(() => setNow(new Date()), 30_000);
-    return () => clearInterval(t);
-  }, []);
-  return now;
-}
 
 export default function FisicoQuimicoHubPage() {
-  const now = useClock();
   const [toast, setToast] = useState("");
   const [importing, setImporting] = useState(false);
   const [importLog, setImportLog] = useState<ImportResult[] | null>(null);
-  const fecha = now.toLocaleDateString("es-PE", { day: "2-digit", month: "long", year: "numeric" });
-  const hora = now.toLocaleTimeString("es-PE", {
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: false,
-  });
 
   const handleImport = useCallback(
     async (mode: "replace" | "skip-if-has-data") => {
@@ -108,41 +88,19 @@ export default function FisicoQuimicoHubPage() {
 
   return (
     <DashboardShell>
-      <div className="min-h-screen flex flex-col bg-[var(--md-surface)]">
-      <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-[64px] bg-white/80 backdrop-blur border-b border-slate-200/70 px-5 sm:px-8 flex items-center justify-between gap-4">
-          <div className="min-w-0">
-            <p className="text-[12px] text-slate-400 font-medium">Exportadora RomEx S.A.</p>
-            <h1 className="text-[22px] sm:text-[24px] font-bold text-[#1e3a8a] tracking-tight leading-none">Físico Químico</h1>
-          </div>
-          <div className="hidden lg:flex items-center gap-5 text-[12.5px] text-slate-500">
-            <span className="text-slate-400">Análisis y control por producto</span>
-            <span className="h-4 w-px bg-slate-200" />
-            <span className="inline-flex items-center gap-1.5">
-              <CalendarDays size={14} className="text-slate-400" />
-              {fecha}
-            </span>
-            <span className="inline-flex items-center gap-1.5 tabular-nums">
-              <Clock size={14} className="text-slate-400" />
-              {hora}
-            </span>
-          </div>
-        </header>
-
-        <main className="flex-1 px-5 sm:px-8 py-7 sm:py-8 relative overflow-hidden">
-          <div className="pointer-events-none absolute right-0 top-0 w-[420px] h-[420px] opacity-[0.12]">
-            <div className="absolute right-10 top-8 w-40 h-40 rounded-full border-2 border-blue-400" />
-            <div className="absolute right-28 top-24 w-24 h-24 rounded-full border border-blue-300" />
-          </div>
-
-          <div className="relative max-w-5xl">
-            <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
-              <div>
-                <h2 className="text-[22px] sm:text-[26px] font-bold text-[#1e3a8a] tracking-tight mb-1.5">
-                  Sistema de Análisis Físico Químico
-                </h2>
-                <p className="text-[14px] text-slate-500 max-w-xl">
-                  Cada hoja del registro RRF es un módulo independiente. Carga los datos del Excel 2026 y selecciona el módulo a gestionar.
+      <div className="min-h-screen flex flex-col" style={{ background: "var(--md-surface)" }}>
+        <main className="flex-1 px-5 sm:px-8 py-7 sm:py-8">
+          <div className="max-w-7xl">
+            <header className="mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+              <div className="max-w-xl">
+                <h1
+                  className="text-[24px] sm:text-[28px] font-normal tracking-tight mb-1.5 leading-tight"
+                  style={{ color: "var(--md-on-surface)" }}
+                >
+                  Físico Químico
+                </h1>
+                <p className="text-[14px] leading-relaxed" style={{ color: "var(--md-on-surface-variant)" }}>
+                  Cada hoja del registro RRF es un submódulo. Carga el Excel 2026 y selecciona el que deseas gestionar.
                 </p>
               </div>
               <div className="flex flex-wrap gap-2 shrink-0">
@@ -150,7 +108,7 @@ export default function FisicoQuimicoHubPage() {
                   type="button"
                   disabled={importing}
                   onClick={() => handleImport("skip-if-has-data")}
-                  className="inline-flex items-center gap-2 h-10 px-4 rounded-full border border-blue-200 bg-white text-blue-700 text-[13px] font-medium hover:bg-blue-50 disabled:opacity-60"
+                  className="md-btn-outlined !h-10 !px-4 text-[13px]"
                 >
                   {importing ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />}
                   Completar vacíos
@@ -159,20 +117,31 @@ export default function FisicoQuimicoHubPage() {
                   type="button"
                   disabled={importing}
                   onClick={() => handleImport("replace")}
-                  className="inline-flex items-center gap-2 h-10 px-4 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-[13px] font-medium disabled:opacity-60"
+                  className="md-btn-filled !h-10 !px-4 text-[13px]"
                 >
                   {importing ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />}
                   Cargar Excel 2026
                 </button>
               </div>
-            </div>
+            </header>
 
             {importLog && (
-              <div className="mb-6 p-4 rounded-2xl border border-slate-200 bg-white text-[12.5px]">
-                <p className="font-semibold text-slate-800 mb-2">Resultado de la importación</p>
+              <div
+                className="mb-6 p-4 rounded-2xl border text-[12.5px]"
+                style={{
+                  background: "var(--md-surface-container-lowest)",
+                  borderColor: "color-mix(in srgb, var(--md-outline-variant) 55%, transparent)",
+                }}
+              >
+                <p className="font-medium mb-2" style={{ color: "var(--md-on-surface)" }}>
+                  Resultado de la importación
+                </p>
                 <ul className="space-y-1 max-h-40 overflow-y-auto">
                   {importLog.map((r) => (
-                    <li key={r.key} className={r.ok ? "text-slate-600" : "text-red-600"}>
+                    <li
+                      key={r.key}
+                      style={{ color: r.ok ? "var(--md-on-surface-variant)" : "var(--md-error)" }}
+                    >
                       {r.ok ? "✓" : "✗"} {r.title}: {r.count.toLocaleString()}
                       {r.error ? ` — ${r.error}` : ""}
                     </li>
@@ -181,29 +150,86 @@ export default function FisicoQuimicoHubPage() {
               </div>
             )}
 
-            <div id="modulos-fq" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+            <div className="flex items-center justify-between gap-3 mb-4">
+              <h2
+                className="text-[12px] font-medium uppercase tracking-[0.08em]"
+                style={{ color: "var(--md-on-surface-variant)" }}
+              >
+                Submódulos
+              </h2>
+              <span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>
+                {FQ_MODULES.length} activos
+              </span>
+            </div>
+
+            <div
+              id="modulos-fq"
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
+            >
               {FQ_MODULES.map((m, i) => {
-                const c = COLORS[m.slug] || COLORS["torta-trozada"];
+                const tone = TONES[m.slug] || "bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)]";
                 const href = `/dashboard/fisico-quimico/${m.slug}`;
                 return (
                   <Link key={m.slug} href={href} className="block">
-                    <div className="qms-card group relative rounded-2xl p-5 min-h-[118px] transition-all duration-200 hover:shadow-[0_8px_30px_rgba(30,58,138,0.08)] hover:border-slate-300 cursor-pointer">
-                      <div className="flex items-start gap-4">
-                        <div className={`w-14 h-14 rounded-2xl ${c.bg} ${c.color} flex items-center justify-center shrink-0`}>
-                          {ICONS[m.slug] || <FlaskConical size={26} />}
+                    <div
+                      className="group relative flex flex-col min-h-[148px] p-5 transition-all duration-200 cursor-pointer hover:shadow-[var(--md-elevation-2)]"
+                      style={{
+                        background: "var(--md-surface-container-lowest)",
+                        borderRadius: "var(--md-radius-lg)",
+                        border: "1px solid color-mix(in srgb, var(--md-outline-variant) 55%, transparent)",
+                        boxShadow: "var(--md-elevation-1)",
+                      }}
+                    >
+                      <div className="flex items-start justify-between gap-3 mb-3">
+                        <p
+                          className="text-[11px] font-medium tracking-[0.08em] uppercase pt-1"
+                          style={{ color: "var(--md-on-surface-variant)" }}
+                        >
+                          Submódulo {String(i + 1).padStart(2, "0")}
+                        </p>
+                        <div
+                          className={`w-10 h-10 flex items-center justify-center shrink-0 ${tone}`}
+                          style={{ borderRadius: "var(--md-radius-md)" }}
+                        >
+                          {ICONS[m.slug] || <FlaskConical size={18} />}
                         </div>
-                        <div className="min-w-0 flex-1 pt-0.5">
-                          <h3 className="text-[15px] font-semibold text-slate-800 tracking-tight leading-snug">
-                            {i + 1}. {m.title}
-                          </h3>
-                          <p className="text-[12.5px] text-slate-500 mt-1 leading-relaxed">{m.description}</p>
-                          <p className="text-[11px] text-slate-400 mt-1.5 font-medium">
-                            {m.codigo} · {m.short}
-                          </p>
-                        </div>
-                        <div className={`w-8 h-8 rounded-full ${c.arrow} text-white flex items-center justify-center shrink-0 mt-1 opacity-90 group-hover:opacity-100`}>
-                          <ArrowRight size={15} strokeWidth={2.2} />
-                        </div>
+                      </div>
+
+                      <h3
+                        className="text-[15px] font-medium leading-snug mb-1 tracking-tight"
+                        style={{ color: "var(--md-on-surface)" }}
+                      >
+                        {m.title}
+                      </h3>
+
+                      <p
+                        className="text-[13px] leading-relaxed line-clamp-2 flex-1"
+                        style={{ color: "var(--md-on-surface-variant)" }}
+                      >
+                        {m.description}
+                      </p>
+
+                      <p
+                        className="text-[11px] mt-2 font-medium"
+                        style={{ color: "var(--md-on-surface-variant)" }}
+                      >
+                        {m.codigo} · {m.short}
+                      </p>
+
+                      <div
+                        className="mt-3 pt-3 flex items-center justify-between"
+                        style={{
+                          borderTop:
+                            "1px solid color-mix(in srgb, var(--md-outline-variant) 45%, transparent)",
+                        }}
+                      >
+                        <span
+                          className="text-[13px] font-medium"
+                          style={{ color: "var(--md-on-surface-variant)" }}
+                        >
+                          Abrir
+                        </span>
+                        <ArrowUpRight size={16} style={{ color: "var(--md-outline)" }} />
                       </div>
                     </div>
                   </Link>
@@ -213,25 +239,31 @@ export default function FisicoQuimicoHubPage() {
           </div>
         </main>
 
-        <footer className="px-5 sm:px-8 py-3 flex items-center justify-between text-[11.5px] text-slate-400 border-t border-slate-200/60 bg-white/50">
-          <span>Sistema de Físico Químico · RomEx QMS</span>
+        <footer
+          className="px-5 sm:px-8 py-3.5 flex items-center justify-between text-[11px] border-t"
+          style={{
+            color: "var(--md-on-surface-variant)",
+            borderColor: "color-mix(in srgb, var(--md-outline-variant) 50%, transparent)",
+            background: "color-mix(in srgb, var(--md-surface-container-lowest) 80%, transparent)",
+          }}
+        >
+          <span>Físico Químico · RomEx QMS</span>
           <span className="inline-flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-            {FQ_MODULES.length} módulos
+            {FQ_MODULES.length} submódulos
           </span>
         </footer>
-      </div>
 
-      {toast && (
-        <div
-          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full text-[13px] font-medium shadow-lg bg-slate-800 text-white max-w-[90vw] text-center"
-          role="status"
-        >
-          {toast}
-        </div>
-      )}
-    </div>
+        {toast && (
+          <div
+            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full text-[13px] font-medium shadow-lg max-w-[90vw] text-center"
+            style={{ background: "var(--md-on-surface)", color: "var(--md-surface)" }}
+            role="status"
+          >
+            {toast}
+          </div>
+        )}
+      </div>
     </DashboardShell>
   );
 }
-
