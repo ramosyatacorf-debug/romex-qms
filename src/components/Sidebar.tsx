@@ -45,14 +45,12 @@ function NavLink({
   collapsed,
   icon,
   children,
-  external,
 }: {
   href: string;
   active: boolean;
   collapsed: boolean;
   icon: ReactNode;
   children: ReactNode;
-  external?: boolean;
 }) {
   const className = `flex items-center gap-3 px-3 py-2.5 text-[13.5px] font-medium transition-colors ${
     active
@@ -64,22 +62,6 @@ function NavLink({
     ? { background: "var(--md-secondary-container)", borderRadius: "var(--md-radius-full)" }
     : { borderRadius: "var(--md-radius-full)" };
 
-  if (external) {
-    return (
-      <a
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer"
-        title={typeof children === "string" ? children : undefined}
-        className={className}
-        style={style}
-      >
-        {icon}
-        {!collapsed && <span className="truncate">{children}</span>}
-      </a>
-    );
-  }
-
   return (
     <Link href={href} title={typeof children === "string" ? children : undefined} className={className} style={style}>
       {icon}
@@ -88,6 +70,7 @@ function NavLink({
   );
 }
 
+/** Portal: Módulos (lab) agrupados; Qualy AI aparte. Todo en la misma pestaña. */
 function PortalNav({ collapsed, pathname }: { collapsed: boolean; pathname: string }) {
   return (
     <>
@@ -105,7 +88,7 @@ function PortalNav({ collapsed, pathname }: { collapsed: boolean; pathname: stri
           className="px-3 pt-5 pb-1.5 text-[11px] font-medium uppercase tracking-[0.08em]"
           style={{ color: "var(--md-on-surface-variant)" }}
         >
-          Sistemas
+          Módulos
         </p>
       )}
       {collapsed && <div className="h-3" />}
@@ -114,7 +97,6 @@ function PortalNav({ collapsed, pathname }: { collapsed: boolean; pathname: stri
         href="/dashboard/microbiologia"
         active={pathname.startsWith("/dashboard/microbiologia")}
         collapsed={collapsed}
-        external
         icon={<Microscope size={18} strokeWidth={1.8} className="shrink-0" />}
       >
         Microbiología
@@ -124,7 +106,6 @@ function PortalNav({ collapsed, pathname }: { collapsed: boolean; pathname: stri
         href="/dashboard/guias"
         active={pathname.startsWith("/dashboard/guias")}
         collapsed={collapsed}
-        external
         icon={<FolderOpen size={18} strokeWidth={1.8} className="shrink-0" />}
       >
         Gestión de Guías
@@ -134,7 +115,6 @@ function PortalNav({ collapsed, pathname }: { collapsed: boolean; pathname: stri
         href="/dashboard/fisico-quimico"
         active={pathname.startsWith("/dashboard/fisico-quimico")}
         collapsed={collapsed}
-        external
         icon={<FlaskConical size={18} strokeWidth={1.8} className="shrink-0" />}
       >
         Físico Químico
@@ -144,11 +124,20 @@ function PortalNav({ collapsed, pathname }: { collapsed: boolean; pathname: stri
         href="/dashboard/estudio-vida-util"
         active={pathname.startsWith("/dashboard/estudio-vida-util")}
         collapsed={collapsed}
-        external
         icon={<BarChart3 size={18} strokeWidth={1.8} className="shrink-0" />}
       >
         Estudio de vida útil
       </NavLink>
+
+      {!collapsed && (
+        <p
+          className="px-3 pt-5 pb-1.5 text-[11px] font-medium uppercase tracking-[0.08em]"
+          style={{ color: "var(--md-on-surface-variant)" }}
+        >
+          Asistente
+        </p>
+      )}
+      {collapsed && <div className="h-2" />}
 
       <NavLink
         href="/dashboard/qualy-ai"
@@ -162,7 +151,6 @@ function PortalNav({ collapsed, pathname }: { collapsed: boolean; pathname: stri
   );
 }
 
-/** Guías: archivo documental — sección "Navegación". */
 function GuideNavInner({ collapsed }: { collapsed: boolean }) {
   const searchParams = useSearchParams();
   const vista = searchParams.get("vista") || "inicio";
@@ -262,7 +250,7 @@ function MicroNav({ collapsed, pathname }: { collapsed: boolean; pathname: strin
       {!collapsed && (
         <div className="px-3 py-2 mb-1">
           <p className="text-[11px] font-medium uppercase tracking-[0.08em]" style={{ color: "var(--md-on-surface-variant)" }}>
-            Área de análisis
+            Submódulos
           </p>
         </div>
       )}
@@ -317,7 +305,7 @@ function FqNav({ collapsed, pathname }: { collapsed: boolean; pathname: string }
       {!collapsed && (
         <div className="px-3 py-2 mb-1">
           <p className="text-[11px] font-medium uppercase tracking-[0.08em]" style={{ color: "var(--md-on-surface-variant)" }}>
-            Área de análisis
+            Submódulos
           </p>
         </div>
       )}
@@ -432,7 +420,6 @@ export default function Sidebar({ userName = "Rodrigo Ramos Yataco", collapsed, 
             {!collapsed && <span>Configuraciones</span>}
           </Link>
         )}
-        {/* Avatar limpio: solo iniciales, sin icono de persona ni rayo */}
         <div
           className={`flex items-center gap-3 px-3 py-2 ${collapsed ? "justify-center px-0" : ""}`}
           title={userName}
