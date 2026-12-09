@@ -95,10 +95,10 @@ export default function EstudioVidaUtilPage() {
       if (!key) return;
       const val = inp.value.trim();
       if (val !== "") {
-        (newRec as Record<string, unknown>)[key] = Number(val);
+        (newRec as unknown as Record<string, unknown>)[key] = Number(val);
         if (newRec.ltFlags?.[key]) delete newRec.ltFlags[key];
       } else {
-        (newRec as Record<string, unknown>)[key] = null;
+        (newRec as unknown as Record<string, unknown>)[key] = null;
       }
     });
 

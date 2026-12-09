@@ -97,10 +97,10 @@ function puntoCompleto(p: PuntoMonitoreo) {
 }
 
 const inputClass =
-  "w-full h-10 px-3 rounded-lg border border-slate-200 text-[13.5px] text-slate-800 outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/10 bg-white";
+  "w-full h-10 px-3 rounded-lg border border-slate-200 text-[13.5px] text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 bg-white";
 
 const inputSm =
-  "w-full h-9 px-2.5 rounded-lg border border-slate-200 text-[13px] text-slate-800 outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/10 bg-white";
+  "w-full h-9 px-2.5 rounded-lg border border-slate-200 text-[13px] text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 bg-white";
 
 export default function MonitoreoPage() {
   const [items, setItems] = useState<RegistroMonitoreo[]>([]);
@@ -206,7 +206,7 @@ export default function MonitoreoPage() {
                 setAnalista("");
                 setMode("nuevo");
               }}
-              className="inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-[14px] font-medium shadow-sm shadow-violet-600/20"
+              className="inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[14px] font-medium shadow-sm shadow-blue-600/20"
             >
               <Plus size={16} /> Nuevo muestreo
             </button>
@@ -214,7 +214,7 @@ export default function MonitoreoPage() {
 
           {sorted.length === 0 ? (
             <div className="flex flex-col items-center py-16 bg-white border border-dashed border-slate-200 rounded-2xl">
-              <div className="w-12 h-12 rounded-xl bg-violet-50 text-violet-500 flex items-center justify-center mb-4">
+              <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-500 flex items-center justify-center mb-4">
                 <Activity size={22} />
               </div>
               <p className="text-[14px] font-medium text-slate-800 mb-1">Sin monitoreos registrados</p>
@@ -224,7 +224,7 @@ export default function MonitoreoPage() {
               <button
                 type="button"
                 onClick={() => setMode("nuevo")}
-                className="inline-flex items-center gap-2 h-10 px-4 rounded-xl bg-violet-600 text-white text-[13.5px] font-medium"
+                className="inline-flex items-center gap-2 h-10 px-4 rounded-xl bg-blue-600 text-white text-[13.5px] font-medium"
               >
                 <Plus size={15} /> Nuevo muestreo
               </button>
@@ -238,7 +238,7 @@ export default function MonitoreoPage() {
                     key={r.id}
                     className="flex items-center gap-4 p-4 bg-white border border-slate-200 rounded-xl hover:border-slate-300 transition-colors"
                   >
-                    <div className="w-10 h-10 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                       <Activity size={18} />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -253,7 +253,7 @@ export default function MonitoreoPage() {
                         setSelected(r);
                         setMode("ver");
                       }}
-                      className="p-2 rounded-lg hover:bg-violet-50 text-slate-400 hover:text-violet-600"
+                      className="p-2 rounded-lg hover:bg-blue-50 text-slate-400 hover:text-blue-600"
                       title="Ver"
                     >
                       <Eye size={16} />
@@ -340,11 +340,11 @@ export default function MonitoreoPage() {
                       <div
                         key={p.codigo}
                         className={`bg-white border rounded-xl p-3.5 sm:p-4 transition-colors ${
-                          ok ? "border-violet-100" : "border-slate-200"
+                          ok ? "border-blue-100" : "border-slate-200"
                         }`}
                       >
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-3">
-                          <span className="text-[12px] font-semibold text-violet-600">{p.codigo}</span>
+                          <span className="text-[12px] font-semibold text-blue-600">{p.codigo}</span>
                           <span className="text-[13.5px] font-medium text-slate-800">{p.area}</span>
                           {tot !== null && (
                             <span className="text-[12px] text-slate-400 sm:ml-auto">
@@ -412,7 +412,7 @@ export default function MonitoreoPage() {
             <button
               type="submit"
               disabled={saving || !fecha}
-              className="inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-[14px] font-medium disabled:opacity-60 shadow-sm"
+              className="inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[14px] font-medium disabled:opacity-60 shadow-sm"
             >
               <Save size={15} /> {saving ? "Guardando..." : "Guardar muestreo"}
             </button>
@@ -458,7 +458,7 @@ export default function MonitoreoPage() {
                 <tbody>
                   {selected.puntos.map((p) => (
                     <tr key={p.codigo} className="border-b border-slate-50 last:border-0">
-                      <td className="px-4 py-2.5 text-violet-600 font-medium whitespace-nowrap">{p.codigo}</td>
+                      <td className="px-4 py-2.5 text-blue-600 font-medium whitespace-nowrap">{p.codigo}</td>
                       <td className="px-4 py-2.5 text-slate-700">{p.area}</td>
                       <td className="px-4 py-2.5">{p.rtamv || "—"}</td>
                       <td className="px-4 py-2.5">{p.mohos || "—"}</td>

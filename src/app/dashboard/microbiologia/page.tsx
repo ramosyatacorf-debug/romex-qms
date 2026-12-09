@@ -3,13 +3,8 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
+import DashboardShell from "@/components/DashboardShell";
 import {
-  Home,
-  LayoutGrid,
-  Settings,
-  BarChart3,
-  Info,
-  LogOut,
   ArrowRight,
   Bug,
   Thermometer,
@@ -19,8 +14,6 @@ import {
   ShieldCheck,
   Package,
   Microscope,
-  FlaskConical,
-  ChevronDown,
   CalendarDays,
   Clock,
 } from "lucide-react";
@@ -45,9 +38,9 @@ const MODULOS: Modulo[] = [
     href: "/dashboard/microbiologia/enterobacterias",
     ready: true,
     icon: <Bug size={26} strokeWidth={1.6} />,
-    iconBg: "bg-sky-100",
-    iconColor: "text-sky-500",
-    arrowBg: "bg-sky-500",
+    iconBg: "bg-blue-100",
+    iconColor: "text-blue-500",
+    arrowBg: "bg-blue-500",
   },
   {
     id: 2,
@@ -67,9 +60,9 @@ const MODULOS: Modulo[] = [
     href: "/dashboard/microbiologia/sshh",
     ready: true,
     icon: <Users size={26} strokeWidth={1.6} />,
-    iconBg: "bg-violet-100",
-    iconColor: "text-violet-500",
-    arrowBg: "bg-violet-500",
+    iconBg: "bg-blue-100",
+    iconColor: "text-blue-500",
+    arrowBg: "bg-blue-500",
   },
   {
     id: 4,
@@ -151,7 +144,6 @@ function useClock() {
 
 export default function MicrobiologiaHubPage() {
   const now = useClock();
-  const [toast, setToast] = useState("");
   const fecha = now.toLocaleDateString("es-PE", {
     day: "2-digit",
     month: "long",
@@ -164,56 +156,9 @@ export default function MicrobiologiaHubPage() {
     hour12: false,
   });
 
-  const showSoon = (label: string) => {
-    setToast(`${label} estará disponible próximamente.`);
-    setTimeout(() => setToast(""), 2800);
-  };
-
-  const scrollToModules = () => {
-    document.getElementById("modulos-grid")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
   return (
-    <div className="min-h-screen flex bg-[#eef3fb]">
-      <aside className="hidden md:flex w-[232px] shrink-0 flex-col bg-white border-r border-slate-200/80">
-        <div className="px-5 pt-6 pb-5">
-          <div className="flex items-center gap-2.5">
-            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-500/25">
-              <FlaskConical size={22} strokeWidth={1.8} />
-            </div>
-            <div>
-              <p className="text-[16px] font-bold text-slate-800 tracking-tight leading-none">RomEx</p>
-              <p className="text-[10px] text-slate-400 mt-1 leading-tight">Microbiología</p>
-            </div>
-          </div>
-        </div>
-
-        <nav className="flex-1 px-3 space-y-0.5">
-          <SideItem href="/dashboard/microbiologia" icon={<Home size={17} />} label="Inicio" active />
-          <SideItem href="/dashboard/microbiologia/registros" icon={<Microscope size={17} />} label="Registros" />
-          <SideItem onSoon={scrollToModules} icon={<LayoutGrid size={17} />} label="Módulos" />
-          <SideItem onSoon={() => showSoon("Configuración")} icon={<Settings size={17} />} label="Configuración" />
-          <SideItem onSoon={() => showSoon("Reportes")} icon={<BarChart3 size={17} />} label="Reportes" />
-          <SideItem onSoon={() => showSoon("Acerca de")} icon={<Info size={17} />} label="Acerca de" />
-          <div className="pt-2">
-            <SideItem href="/dashboard" icon={<LogOut size={17} />} label="Salir" />
-          </div>
-        </nav>
-
-        <div className="px-4 py-4 border-t border-slate-100">
-          <div className="flex items-center gap-2.5 px-2 py-2 rounded-xl hover:bg-slate-50 cursor-pointer">
-            <div className="w-8 h-8 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-[12px] font-semibold">
-              R
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-[12.5px] font-medium text-slate-700 truncate">Usuario</p>
-              <p className="text-[11px] text-slate-400">Administrador</p>
-            </div>
-            <ChevronDown size={14} className="text-slate-400" />
-          </div>
-        </div>
-      </aside>
-
+    <DashboardShell>
+      <div className="min-h-screen flex flex-col bg-[var(--md-surface)]">
       <div className="flex-1 flex flex-col min-w-0">
         <header className="h-[64px] bg-white/80 backdrop-blur border-b border-slate-200/70 px-5 sm:px-8 flex items-center justify-between gap-4">
           <div className="min-w-0">
@@ -239,8 +184,8 @@ export default function MicrobiologiaHubPage() {
 
         <main className="flex-1 px-5 sm:px-8 py-7 sm:py-8 relative overflow-hidden">
           <div className="pointer-events-none absolute right-0 top-0 w-[420px] h-[420px] opacity-[0.12]">
-            <div className="absolute right-10 top-8 w-40 h-40 rounded-full border-2 border-sky-400" />
-            <div className="absolute right-28 top-24 w-24 h-24 rounded-full border border-sky-300" />
+            <div className="absolute right-10 top-8 w-40 h-40 rounded-full border-2 border-blue-400" />
+            <div className="absolute right-28 top-24 w-24 h-24 rounded-full border border-blue-300" />
           </div>
 
           <div className="relative max-w-5xl">
@@ -268,71 +213,16 @@ export default function MicrobiologiaHubPage() {
         </footer>
       </div>
 
-      {toast && (
-        <div
-          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full text-[13px] font-medium shadow-lg"
-          style={{
-            background: "var(--md-secondary-container)",
-            color: "var(--md-on-secondary-container)",
-          }}
-          role="status"
-          aria-live="polite"
-        >
-          {toast}
-        </div>
-      )}
+
     </div>
-  );
-}
-
-function SideItem({
-  href,
-  icon,
-  label,
-  active,
-  chevron,
-  onSoon,
-}: {
-  href?: string;
-  icon: ReactNode;
-  label: string;
-  active?: boolean;
-  chevron?: boolean;
-  onSoon?: () => void;
-}) {
-  const className = `flex items-center gap-2.5 h-10 px-3 rounded-xl text-[13px] font-medium transition-colors w-full text-left ${
-    active
-      ? "bg-sky-50 text-sky-700"
-      : "text-slate-500 hover:bg-slate-50 hover:text-slate-800"
-  }`;
-
-  const inner = (
-    <>
-      <span className={active ? "text-sky-600" : "text-slate-400"}>{icon}</span>
-      <span className="flex-1">{label}</span>
-      {chevron && <ChevronDown size={14} className="text-slate-300" />}
-    </>
-  );
-
-  if (onSoon) {
-    return (
-      <button type="button" onClick={onSoon} className={className}>
-        {inner}
-      </button>
-    );
-  }
-
-  return (
-    <Link href={href || "#"} className={className}>
-      {inner}
-    </Link>
+    </DashboardShell>
   );
 }
 
 function ModuloCard({ modulo }: { modulo: Modulo }) {
   const body = (
     <div
-      className={`group relative bg-white rounded-2xl border border-slate-100 p-5 min-h-[118px] transition-all duration-200 ${
+      className={`qms-card group relative rounded-2xl p-5 min-h-[118px] transition-all duration-200 ${
         modulo.ready
           ? "hover:shadow-[0_8px_30px_rgba(30,58,138,0.08)] hover:border-slate-200 cursor-pointer"
           : "opacity-50"

@@ -122,7 +122,7 @@ export default function ComparisonTable({
                 />
               </td>
               {params.map((p) => {
-                const curVal = (compRecord as Record<string, unknown>)[p.key];
+                const curVal = (compRecord as unknown as Record<string, unknown>)[p.key];
                 const val = typeof curVal === "number" ? curVal : "";
                 const placeholder = compRecord.ltFlags?.[p.key] || "—";
                 return (

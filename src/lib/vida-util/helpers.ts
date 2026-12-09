@@ -15,7 +15,7 @@ export function persistStore(store: Store): { ok: boolean; error?: string } {
 export function formatVal(record: RecordRow | null | undefined, key: string): string {
   if (!record) return "—";
   if (record.ltFlags?.[key]) return record.ltFlags[key];
-  const v = (record as Record<string, unknown>)[key];
+  const v = (record as unknown as Record<string, unknown>)[key];
   return v !== null && v !== undefined ? String(v) : "—";
 }
 

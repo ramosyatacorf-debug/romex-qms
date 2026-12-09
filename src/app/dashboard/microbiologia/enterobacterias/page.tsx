@@ -75,7 +75,7 @@ function formatDateDisplay(iso: string) {
 }
 
 const inputClass =
-  "w-full h-10 px-3 rounded-lg border border-slate-200 text-[13.5px] text-slate-800 outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/10";
+  "w-full h-10 px-3 rounded-lg border border-slate-200 text-[13.5px] text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10";
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -104,7 +104,7 @@ function PuntoCard({
   return (
     <div className="bg-white border border-slate-200 rounded-xl p-4">
       <div className="mb-3">
-        <p className="text-[12px] font-semibold text-violet-600">{p.codigo}</p>
+        <p className="text-[12px] font-semibold text-blue-600">{p.codigo}</p>
         <p className="text-[13.5px] font-medium text-slate-800 mt-0.5">{p.punto}</p>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -162,7 +162,7 @@ function ViewTable({ points }: { points: PuntoResultado[] }) {
           <tbody>
             {points.map((p) => (
               <tr key={p.codigo} className="border-b border-slate-50 last:border-0">
-                <td className="px-4 py-2.5 font-medium text-violet-600 whitespace-nowrap">{p.codigo}</td>
+                <td className="px-4 py-2.5 font-medium text-blue-600 whitespace-nowrap">{p.codigo}</td>
                 <td className="px-4 py-2.5 text-slate-700 max-w-[220px]">{p.punto}</td>
                 <td className="px-4 py-2.5 text-slate-600 whitespace-nowrap">{p.peso || "-"}</td>
                 <td className="px-4 py-2.5 font-medium text-slate-800 whitespace-nowrap">{p.resultado || "-"}</td>
@@ -291,7 +291,7 @@ export default function EnterobacteriasPage() {
                 resetForm();
                 setMode("nuevo");
               }}
-              className="inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-[14px] font-medium"
+              className="inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[14px] font-medium"
             >
               <Plus size={16} />
               Nuevo registro
@@ -329,7 +329,7 @@ export default function EnterobacteriasPage() {
               <button
                 type="button"
                 onClick={() => setMode("nuevo")}
-                className="inline-flex items-center gap-2 h-10 px-4 rounded-xl bg-violet-600 text-white text-[13.5px] font-medium"
+                className="inline-flex items-center gap-2 h-10 px-4 rounded-xl bg-blue-600 text-white text-[13.5px] font-medium"
               >
                 <Plus size={15} /> Nuevo registro
               </button>
@@ -338,7 +338,7 @@ export default function EnterobacteriasPage() {
             <div className="space-y-3">
               {sorted.map((r) => (
                 <div key={r.id} className="flex items-center gap-4 p-4 bg-white border border-slate-200 rounded-xl">
-                  <div className="w-10 h-10 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                     <FileText size={18} />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -356,7 +356,7 @@ export default function EnterobacteriasPage() {
                         setSelected(r);
                         setMode("ver");
                       }}
-                      className="p-2 rounded-lg hover:bg-violet-50 text-slate-400 hover:text-violet-600"
+                      className="p-2 rounded-lg hover:bg-blue-50 text-slate-400 hover:text-blue-600"
                       title="Ver"
                     >
                       <Eye size={16} />
@@ -462,7 +462,7 @@ export default function EnterobacteriasPage() {
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-[14px] font-medium disabled:opacity-60"
+              className="inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[14px] font-medium disabled:opacity-60"
             >
               <Save size={15} />
               {saving ? "Guardando..." : "Guardar registro"}

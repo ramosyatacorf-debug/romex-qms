@@ -139,9 +139,9 @@ export default function Chart3D({
 
     const allVals: number[] = [];
     activeParams.forEach((p) => {
-      const v1 = (baseRec as Record<string, unknown>)[p.key];
+      const v1 = (baseRec as unknown as Record<string, unknown>)[p.key];
       if (typeof v1 === "number") allVals.push(v1);
-      const v2 = (compRec as Record<string, unknown>)[p.key];
+      const v2 = (compRec as unknown as Record<string, unknown>)[p.key];
       if (typeof v2 === "number") allVals.push(v2);
     });
     const maxV = Math.max(...allVals, 1) * 1.15;
@@ -163,7 +163,7 @@ export default function Chart3D({
       const pt = project3D(-1.08, 0.75, zLevel, w, h, cam);
       const tickVal = (i / 4) * maxV;
       const fmt = tickVal >= 10 ? Math.round(tickVal) : tickVal.toFixed(1);
-      ctx.fillText(fmt, pt.sx - 6, pt.sy + 4);
+      ctx.fillText(String(fmt), pt.sx - 6, pt.sy + 4);
     }
 
     const bluePalette: Palette = { front: "#3b82f6", top: "#60a5fa", side: "#1d4ed8", left: "#2563eb" };
@@ -185,7 +185,7 @@ export default function Chart3D({
 
     activeParams.forEach((pm, idx) => {
       const nx = activeParams.length === 1 ? 0 : -0.88 + (idx / (activeParams.length - 1)) * 1.76;
-      const cVal = (compRec as Record<string, unknown>)[pm.key];
+      const cVal = (compRec as unknown as Record<string, unknown>)[pm.key];
       if (typeof cVal === "number") {
         const normH = cVal === 0 ? 0.014 : Math.max(0.03, cVal / maxV);
         const nz = zFloor + normH * (zCeil - zFloor);
@@ -195,7 +195,7 @@ export default function Chart3D({
           nx, ny: 0.35, nz, palette: redPalette, depth: centerProj.depth,
         });
       }
-      const bVal = (baseRec as Record<string, unknown>)[pm.key];
+      const bVal = (baseRec as unknown as Record<string, unknown>)[pm.key];
       if (typeof bVal === "number") {
         const normH = bVal === 0 ? 0.014 : Math.max(0.03, bVal / maxV);
         const nz = zFloor + normH * (zCeil - zFloor);

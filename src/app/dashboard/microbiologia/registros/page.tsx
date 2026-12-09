@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
+import DashboardShell from "@/components/DashboardShell";
 import {
   ArrowLeft,
   Microscope,
@@ -44,9 +45,10 @@ export default function MicroRegistrosHubPage() {
   }, []);
 
   return (
+    <DashboardShell>
     <div className="min-h-screen" style={{ background: "var(--md-surface)" }}>
       <header
-        className="sticky top-0 z-10 flex items-center gap-3 px-4 py-3 border-b"
+        className="sticky top-0 z-10 h-[64px] flex items-center gap-3 px-4 sm:px-6 border-b"
         style={{
           background: "var(--md-surface-container-low)",
           borderColor: "color-mix(in srgb, var(--md-outline-variant) 45%, transparent)",
@@ -70,7 +72,7 @@ export default function MicroRegistrosHubPage() {
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto px-4 py-6">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6">
         <p className="text-[14px] mb-5 leading-relaxed" style={{ color: "var(--md-on-surface-variant)" }}>
           Cada producto del laboratorio es un módulo. En torta, cocoa y similares puedes registrar
           ensayos por lote, liberar y ver el gráfico RTAW / Mohos.
@@ -127,5 +129,6 @@ export default function MicroRegistrosHubPage() {
         </div>
       </main>
     </div>
+    </DashboardShell>
   );
 }

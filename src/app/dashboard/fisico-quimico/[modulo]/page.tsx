@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import Link from "next/link";
+import DashboardShell from "@/components/DashboardShell";
 import { useParams, notFound, useRouter } from "next/navigation";
 import {
   ArrowLeft,
@@ -17,7 +18,7 @@ import {
   Beaker,
 } from "lucide-react";
 import { safeGetJSON, safeSetJSON } from "@/lib/safe-storage";
-import { getFqModule, type FqModuleDef } from "@/lib/fq-modules";
+import { getFqModule } from "@/lib/fq-modules";
 import {
   str,
   safeLower,
@@ -127,7 +128,7 @@ function emptyForm() {
 }
 
 const inputCls =
-  "w-full h-10 px-3 rounded-xl border border-slate-200/90 bg-white text-[13.5px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-500/10";
+  "w-full h-10 px-3 rounded-xl border border-slate-200/90 bg-white text-[13.5px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-500/10";
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -380,24 +381,25 @@ export default function FqModuloPage() {
   let prevLotKey = "";
 
   return (
+    <DashboardShell>
     <div className="min-h-screen" style={{ background: "var(--md-surface)" }}>
-      <header className="sticky top-0 z-20 flex items-center gap-2.5 px-4 py-2.5 border-b" style={{ background: "var(--md-surface-container-low)", borderColor: "color-mix(in srgb, var(--md-outline-variant) 45%, transparent)" }}>
+      <header className="sticky top-0 z-20 h-[64px] flex items-center gap-2.5 px-4 sm:px-6 border-b" style={{ background: "var(--md-surface-container-low)", borderColor: "color-mix(in srgb, var(--md-outline-variant) 45%, transparent)" }}>
         <Link href="/dashboard/fisico-quimico" className="p-2 rounded-full hover:bg-[var(--md-surface-container)] shrink-0" aria-label="Hub">
           <ArrowLeft size={18} />
         </Link>
-        <FlaskConical size={18} className="text-violet-600 shrink-0" />
+        <FlaskConical size={18} className="text-blue-600 shrink-0" />
         <div className="min-w-0">
           <h1 className="text-[16px] font-medium truncate" style={{ color: "var(--md-on-surface)" }}>{mod.title}</h1>
         </div>
-        <span className="hidden sm:inline text-[11px] px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 font-medium shrink-0">{mod.codigo}</span>
+        <span className="hidden sm:inline text-[11px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-medium shrink-0">{mod.codigo}</span>
         {vista === "lista" && (
-          <button type="button" onClick={goNuevo} className="ml-auto inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-violet-600 hover:bg-violet-700 text-white text-[13px] font-medium shrink-0">
+          <button type="button" onClick={goNuevo} className="ml-auto inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-[13px] font-medium shrink-0">
             <Plus size={15} /> Nuevo
           </button>
         )}
       </header>
 
-      <main className="max-w-[1200px] mx-auto px-3 sm:px-4 py-4">
+      <main className="max-w-6xl mx-auto px-3 sm:px-4 py-4">
         {vista === "lista" && (
           <>
             {hasData && (
@@ -420,10 +422,10 @@ export default function FqModuloPage() {
               <div className="py-20 text-center text-[13px] text-slate-400">Cargando\u2026</div>
             ) : sorted.length === 0 ? (
               <div className="flex flex-col items-center py-14 px-4">
-                <div className="w-14 h-14 rounded-2xl bg-violet-50 text-violet-500 flex items-center justify-center mb-4"><Beaker size={26} /></div>
+                <div className="w-14 h-14 rounded-2xl bg-blue-50 text-blue-500 flex items-center justify-center mb-4"><Beaker size={26} /></div>
                 <p className="text-[15px] font-medium text-slate-800 mb-1">Sin registros en {mod.title}</p>
                 <p className="text-[13px] text-slate-500 mb-6 text-center max-w-sm">{mod.description}</p>
-                <button type="button" onClick={goNuevo} className="inline-flex items-center gap-2 h-11 px-5 rounded-full bg-violet-600 hover:bg-violet-700 text-white text-[14px] font-medium">
+                <button type="button" onClick={goNuevo} className="inline-flex items-center gap-2 h-11 px-5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-[14px] font-medium">
                   <Plus size={16} /> Nuevo registro
                 </button>
               </div>
@@ -461,7 +463,7 @@ export default function FqModuloPage() {
                         prevLotKey = lotKey;
                         const av = lotAvgs.get(lotKey);
                         return (
-                          <tr key={e.id} className={`hover:bg-violet-50/40 ${isFirstOfLot ? "border-t-2 border-t-slate-200" : ""}`}>
+                          <tr key={e.id} className={`hover:bg-blue-50/40 ${isFirstOfLot ? "border-t-2 border-t-slate-200" : ""}`}>
                             <Td className="font-semibold font-mono text-[12px]">{isFirstOfLot ? lotKey || "\u2014" : ""}</Td>
                             {fields?.parrilla && <Td className="text-center tabular-nums">{e.nParrilla ?? "\u2014"}</Td>}
                             <Td className="tabular-nums text-slate-600">{fmtDate(e.fechaProduccion) || "\u2014"}</Td>
@@ -495,7 +497,7 @@ export default function FqModuloPage() {
                                     {e.liberado ? <XCircle size={14} /> : <CheckCircle2 size={14} />}
                                   </button>
                                 )}
-                                <button type="button" onClick={() => onView(e)} className="p-1.5 rounded-lg text-slate-400 hover:bg-violet-50 hover:text-violet-600" title="Ver detalle"><Eye size={14} /></button>
+                                <button type="button" onClick={() => onView(e)} className="p-1.5 rounded-lg text-slate-400 hover:bg-blue-50 hover:text-blue-600" title="Ver detalle"><Eye size={14} /></button>
                                 <button type="button" onClick={() => handleDelete(e.id)} className="p-1.5 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-500" title="Eliminar"><Trash2 size={14} /></button>
                               </div>
                             </Td>
@@ -564,7 +566,7 @@ export default function FqModuloPage() {
             <Field label="Observaciones"><textarea value={form.observaciones} onChange={(e) => setF("observaciones", e.target.value)} rows={3} className={`${inputCls} h-auto py-2`} /></Field>
             {saveError && <p className="text-[13px] text-red-600">{saveError}</p>}
             <div className="flex gap-2">
-              <button type="submit" disabled={saving} className="inline-flex items-center gap-1.5 h-10 px-4 rounded-full bg-violet-600 text-white text-[13.5px] font-medium disabled:opacity-60">
+              <button type="submit" disabled={saving} className="inline-flex items-center gap-1.5 h-10 px-4 rounded-full bg-blue-600 text-white text-[13.5px] font-medium disabled:opacity-60">
                 <Save size={15} /> {saving ? "Guardando\u2026" : "Guardar"}
               </button>
               <button type="button" onClick={() => setVista("lista")} className="h-10 px-4 rounded-full border border-slate-200 text-[13.5px]">Cancelar</button>
@@ -611,5 +613,6 @@ export default function FqModuloPage() {
         )}
       </main>
     </div>
+    </DashboardShell>
   );
 }

@@ -9,6 +9,7 @@ export type FqSlug =
   | "validacion-licor"
   | "grasa-nirs"
   | "grasa-pt"
+  | "nibs-cascara"
   | "registro-prensas";
 
 export interface FqModuleDef {
@@ -65,6 +66,16 @@ export const FQ_MODULES: FqModuleDef[] = [
     storageKey: "romex_fq_cocoa",
     kind: "lab",
     fields: { parrilla: true, humedad: true, ph: true, grasa: true, ceniza: true, liberado: true },
+  },
+  {
+    slug: "nibs-cascara",
+    title: "Análisis de Nibs y Cáscara",
+    short: "Descascarilladora · ventanas",
+    description: "Control de cáscara e impurezas en nibs y nibs en cáscara por ventana",
+    codigo: "FQ-21",
+    storageKey: "romex_fq_nibs_cascara",
+    kind: "special",
+    fields: {},
   },
   {
     slug: "manteca",

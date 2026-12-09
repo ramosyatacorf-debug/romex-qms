@@ -19,7 +19,7 @@ interface RomexLogoProps {
 }
 
 /**
- * Logo oficial RomEx (public/logo_romex.jpg).
+ * Logo oficial RomEx (public/logo_romex.png).
  * Si el asset no está disponible (404), muestra un fallback textual limpio
  * para no romper Login ni Sidebar.
  */
@@ -56,7 +56,7 @@ export default function RomexLogo({
 
   return (
     <Image
-      src="/logo_romex.jpg"
+      src="/logo_romex.png"
       alt="RomEx Quality Management System"
       width={width}
       height={height}

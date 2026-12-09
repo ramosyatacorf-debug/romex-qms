@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
+import DashboardShell from "@/components/DashboardShell";
 import { useParams } from "next/navigation";
 import {
   ArrowLeft,
@@ -17,7 +18,7 @@ import {
 } from "lucide-react";
 import { safeGetJSON, safeSetJSON } from "@/lib/safe-storage";
 import { getMicroModule, type MicroModuleDef } from "@/lib/micro-modules";
-import type { MicroRow, AssayValue, Turno } from "@/lib/micro-types";
+import type { MicroRow, Turno } from "@/lib/micro-types";
 import { assayFromInput, assayToDisplay, emptyAssay, makeId } from "@/lib/micro-types";
 import MicroLoteChart from "@/components/MicroLoteChart";
 
@@ -49,7 +50,7 @@ function emptyForm() {
 }
 
 const inputCls =
-  "w-full h-10 px-3 rounded-xl border border-slate-200/90 bg-white text-[13.5px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-500/10";
+  "w-full h-10 px-3 rounded-xl border border-slate-200/90 bg-white text-[13.5px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-500/10";
 
 export default function MicroRegistroSlugPage() {
   const params = useParams();
@@ -199,38 +200,43 @@ export default function MicroRegistroSlugPage() {
 
   if (!mod) {
     return (
+      <DashboardShell>
       <div className="min-h-screen flex items-center justify-center" style={{ background: "var(--md-surface)" }}>
         <div className="text-center max-w-md px-4">
           <Microscope size={40} className="mx-auto mb-3 text-slate-400" />
           <h1 className="text-lg font-medium mb-2" style={{ color: "var(--md-on-surface)" }}>Módulo no encontrado</h1>
           <p className="text-sm mb-4" style={{ color: "var(--md-on-surface-variant)" }}>El registro microbiológico solicitado no existe.</p>
-          <Link href="/dashboard/microbiologia/registros" className="inline-flex items-center gap-1 text-sky-600 text-sm">
+          <Link href="/dashboard/microbiologia/registros" className="inline-flex items-center gap-1 text-blue-600 text-sm">
             <ArrowLeft size={16} /> Volver a registros
           </Link>
         </div>
       </div>
+      </DashboardShell>
     );
   }
 
   if (!mod.ready) {
     return (
+      <DashboardShell>
       <div className="min-h-screen flex items-center justify-center" style={{ background: "var(--md-surface)" }}>
         <div className="text-center max-w-md px-4">
           <Microscope size={40} className="mx-auto mb-3 text-slate-400" />
           <h1 className="text-lg font-medium mb-2" style={{ color: "var(--md-on-surface)" }}>{mod.title}</h1>
           <p className="text-sm mb-4" style={{ color: "var(--md-on-surface-variant)" }}>Este módulo estará disponible próximamente.</p>
-          <Link href="/dashboard/microbiologia/registros" className="inline-flex items-center gap-1 text-sky-600 text-sm">
+          <Link href="/dashboard/microbiologia/registros" className="inline-flex items-center gap-1 text-blue-600 text-sm">
             <ArrowLeft size={16} /> Volver a registros
           </Link>
         </div>
       </div>
+      </DashboardShell>
     );
   }
 
   return (
+    <DashboardShell>
     <div className="min-h-screen" style={{ background: "var(--md-surface)" }}>
       <header
-        className="sticky top-0 z-10 flex items-center gap-2.5 px-4 py-2.5 border-b"
+        className="sticky top-0 z-10 h-[64px] flex items-center gap-2.5 px-4 sm:px-6 border-b"
         style={{
           background: "var(--md-surface-container-low)",
           borderColor: "color-mix(in srgb, var(--md-outline-variant) 45%, transparent)",
@@ -239,7 +245,7 @@ export default function MicroRegistroSlugPage() {
         <Link href="/dashboard/microbiologia/registros" className="p-2 rounded-full hover:bg-[var(--md-surface-container)] shrink-0" aria-label="Volver">
           <ArrowLeft size={18} />
         </Link>
-        <Microscope size={18} className="text-sky-600 shrink-0" />
+        <Microscope size={18} className="text-blue-600 shrink-0" />
         <div className="min-w-0">
           <h1 className="text-[16px] font-medium truncate" style={{ color: "var(--md-on-surface)" }}>
             {mod.title}
@@ -253,14 +259,14 @@ export default function MicroRegistroSlugPage() {
               setForm(emptyForm());
               setVista("nuevo");
             }}
-            className="ml-auto inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-sky-600 hover:bg-sky-700 text-white text-[13px] font-medium shrink-0"
+            className="ml-auto inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-[13px] font-medium shrink-0"
           >
             <Plus size={15} /> Nuevo
           </button>
         )}
       </header>
 
-      <main className="max-w-5xl mx-auto px-4 py-5">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6">
         {vista === "lista" && (
           <>
             <div className="relative mb-4">
@@ -278,7 +284,7 @@ export default function MicroRegistroSlugPage() {
               <div className="py-20 text-center text-[13px] text-slate-400">Cargando…</div>
             ) : sorted.length === 0 ? (
               <div className="flex flex-col items-center py-14 px-4">
-                <div className="w-14 h-14 rounded-2xl bg-sky-50 text-sky-500 flex items-center justify-center mb-4">
+                <div className="w-14 h-14 rounded-2xl bg-blue-50 text-blue-500 flex items-center justify-center mb-4">
                   <Microscope size={26} />
                 </div>
                 <p className="text-[15px] font-medium text-slate-800 mb-1">Sin registros en {mod.title}</p>
@@ -286,7 +292,7 @@ export default function MicroRegistroSlugPage() {
                 <button
                   type="button"
                   onClick={() => setVista("nuevo")}
-                  className="inline-flex items-center gap-1.5 h-10 px-4 rounded-full bg-sky-600 text-white text-[13.5px] font-medium"
+                  className="inline-flex items-center gap-1.5 h-10 px-4 rounded-full bg-blue-600 text-white text-[13.5px] font-medium"
                 >
                   <Plus size={16} /> Crear primer registro
                 </button>
@@ -298,7 +304,7 @@ export default function MicroRegistroSlugPage() {
                     key={r.id}
                     className="flex items-center gap-3 p-3.5 bg-white border border-slate-200/80 rounded-xl"
                   >
-                    <div className="w-9 h-9 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                    <div className="w-9 h-9 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                       <Microscope size={16} />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -334,7 +340,7 @@ export default function MicroRegistroSlugPage() {
                           setSelected(r);
                           setVista("ver");
                         }}
-                        className="p-2 rounded-lg text-slate-400 hover:bg-sky-50 hover:text-sky-600"
+                        className="p-2 rounded-lg text-slate-400 hover:bg-blue-50 hover:text-blue-600"
                         title="Ver"
                       >
                         <Eye size={15} />
@@ -399,7 +405,7 @@ export default function MicroRegistroSlugPage() {
             </div>
             {saveError && <p className="text-[13px] text-red-600">{saveError}</p>}
             <div className="flex gap-2">
-              <button type="submit" disabled={saving} className="inline-flex items-center gap-1.5 h-10 px-4 rounded-full bg-sky-600 text-white text-[13.5px] font-medium disabled:opacity-60">
+              <button type="submit" disabled={saving} className="inline-flex items-center gap-1.5 h-10 px-4 rounded-full bg-blue-600 text-white text-[13.5px] font-medium disabled:opacity-60">
                 <Save size={15} /> {saving ? "Guardando…" : "Guardar"}
               </button>
               <button type="button" onClick={() => setVista("lista")} className="h-10 px-4 rounded-full border border-slate-200 text-[13.5px]">
@@ -413,7 +419,7 @@ export default function MicroRegistroSlugPage() {
           <div className="space-y-5">
             <div className="flex items-center justify-between">
               <h2 className="text-[18px] font-medium" style={{ color: "var(--md-on-surface)" }}>Lote {selected.lote}</h2>
-              <button type="button" onClick={() => setVista("lista")} className="text-[13px] text-sky-600">
+              <button type="button" onClick={() => setVista("lista")} className="text-[13px] text-blue-600">
                 Volver a lista
               </button>
             </div>
@@ -438,5 +444,6 @@ export default function MicroRegistroSlugPage() {
         )}
       </main>
     </div>
+    </DashboardShell>
   );
 }

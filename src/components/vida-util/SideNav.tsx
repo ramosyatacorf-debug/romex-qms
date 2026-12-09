@@ -7,10 +7,10 @@ import {
   LogOut,
   PanelLeft,
   PanelLeftClose,
-  BarChart3,
   FlaskConical,
   Microscope,
 } from "lucide-react";
+import RomexLogo from "@/components/RomexLogo";
 import type { AreaMode } from "@/lib/vida-util/types";
 
 interface SideNavProps {
@@ -23,41 +23,37 @@ interface SideNavProps {
 export default function SideNav({ collapsed, area, onToggle, onAreaChange }: SideNavProps) {
   return (
     <aside
-      className={`hidden md:flex shrink-0 flex-col transition-all duration-200 border-r ${
-        collapsed ? "w-[72px]" : "w-[232px]"
+      className={`hidden md:flex h-screen sticky top-0 shrink-0 flex-col transition-all duration-200 border-r ${
+        collapsed ? "w-[72px]" : "w-[260px]"
       }`}
       style={{
         background: "var(--md-surface-container-low)",
         borderColor: "color-mix(in srgb, var(--md-outline-variant) 55%, transparent)",
       }}
     >
-      <div className="px-4 pt-5 pb-4 flex items-center gap-2.5">
+      <div className="h-[72px] px-3 flex items-center gap-2 border-b" style={{ borderColor: "color-mix(in srgb, var(--md-outline-variant) 45%, transparent)" }}>
         {!collapsed && (
-          <div className="flex items-center gap-2.5 min-w-0 flex-1">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 text-white flex items-center justify-center shadow-md shadow-emerald-500/25 shrink-0">
-              <BarChart3 size={20} strokeWidth={1.8} />
-            </div>
-            <div className="min-w-0">
-              <p className="text-[15px] font-bold text-[var(--md-on-surface)] tracking-tight leading-none truncate">
-                RomEx
-              </p>
-              <p className="text-[10px] text-[var(--md-on-surface-variant)] mt-0.5 leading-tight">
-                Vida Útil
-              </p>
-            </div>
-          </div>
+          <Link href="/dashboard" className="flex-1 flex items-center min-w-0 py-1">
+            <RomexLogo width={180} height={48} className="w-full max-h-11" blendWhite priority />
+          </Link>
         )}
         <button
           type="button"
           onClick={onToggle}
-          className="p-2 rounded-full hover:bg-[var(--md-surface-container)] text-[var(--md-on-surface-variant)]"
+          className={`p-2 rounded-full hover:bg-[var(--md-surface-container)] text-[var(--md-on-surface-variant)] ${collapsed ? "mx-auto" : ""}`}
           title={collapsed ? "Expandir" : "Contraer"}
         >
           {collapsed ? <PanelLeft size={18} /> : <PanelLeftClose size={18} />}
         </button>
       </div>
 
-      <nav className="flex-1 px-2.5 space-y-0.5">
+      <nav className="flex-1 py-4 px-2.5 space-y-0.5 overflow-y-auto">
+        <NavItem href="/dashboard" icon={<Home size={17} />} label="Portal" collapsed={collapsed} />
+        {!collapsed && (
+          <p className="px-3 pt-4 pb-1.5 text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--md-on-surface-variant)]">
+            Área de análisis
+          </p>
+        )}
         <NavItem
           href="/dashboard/estudio-vida-util"
           icon={<Home size={17} />}
@@ -124,7 +120,7 @@ function NavItem({
   collapsed?: boolean;
   onClick?: () => void;
 }) {
-  const className = `flex items-center gap-2.5 h-10 px-3 rounded-xl text-[13px] font-medium transition-colors w-full text-left ${
+  const className = `flex items-center gap-2.5 h-10 px-3 rounded-full text-[13px] font-medium transition-colors w-full text-left ${
     active
       ? "bg-[var(--md-secondary-container)] text-[var(--md-on-secondary-container)]"
       : "text-[var(--md-on-surface-variant)] hover:bg-[var(--md-surface-container)] hover:text-[var(--md-on-surface)]"

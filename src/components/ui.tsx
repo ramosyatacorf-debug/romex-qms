@@ -2,7 +2,7 @@ import { ReactNode } from "react";
 import { LucideIcon } from "lucide-react";
 
 export const inputClass =
-  "w-full h-10 px-3 rounded-xl border border-slate-200/90 bg-white text-[13.5px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-500/10 transition-all";
+  "w-full h-10 px-3 rounded-xl border border-slate-200/90 bg-white text-[13.5px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-500/10 transition-all";
 
 export function Field({
   label,
@@ -31,8 +31,8 @@ export function PageHeader({
   return (
     <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-7">
       <div className="min-w-0">
-        <h1 className="text-[21px] sm:text-[22px] font-semibold text-slate-900 tracking-tight mb-1">{title}</h1>
-        {subtitle && <p className="text-[13.5px] text-slate-500 leading-relaxed">{subtitle}</p>}
+        <h1 className="text-[21px] sm:text-[22px] font-semibold tracking-tight mb-1" style={{ color: "var(--md-on-surface)" }}>{title}</h1>
+        {subtitle && <p className="text-[13.5px] leading-relaxed" style={{ color: "var(--md-on-surface-variant)" }}>{subtitle}</p>}
       </div>
       {action && <div className="shrink-0">{action}</div>}
     </div>
@@ -51,8 +51,8 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center text-center py-14 px-6 bg-white border border-dashed border-slate-200/90 rounded-2xl">
-      <div className="w-11 h-11 rounded-xl bg-violet-50 text-violet-500 flex items-center justify-center mb-3.5">
+    <div className="qms-card flex flex-col items-center text-center py-14 px-6 border-dashed shadow-none">
+      <div className="w-11 h-11 rounded-xl bg-blue-50 text-blue-500 flex items-center justify-center mb-3.5">
         <Icon size={20} strokeWidth={1.65} />
       </div>
       <p className="text-[14px] font-medium text-slate-800 mb-1">{title}</p>
@@ -78,8 +78,8 @@ export function ListRow({
   onDelete?: () => void;
 }) {
   return (
-    <div className="flex items-center gap-3.5 p-3.5 sm:p-4 bg-white border border-slate-200/90 rounded-xl hover:border-slate-300/90 transition-colors">
-      <div className="w-9 h-9 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
+    <div className="qms-card flex items-center gap-3.5 p-3.5 sm:p-4 transition-all hover:shadow-[var(--md-elevation-2)]">
+      <div className="w-9 h-9 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
         <Icon size={16} strokeWidth={1.7} />
       </div>
       <div className="min-w-0 flex-1">
@@ -91,7 +91,7 @@ export function ListRow({
           <button
             type="button"
             onClick={onView}
-            className="p-2 rounded-lg text-slate-400 hover:bg-violet-50 hover:text-violet-600 transition-colors"
+            className="p-2 rounded-lg text-slate-400 hover:bg-blue-50 hover:text-blue-600 transition-colors"
             title="Ver"
           >
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -137,7 +137,7 @@ export function PrimaryButton({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-[13.5px] font-medium transition-colors disabled:opacity-60 disabled:cursor-not-allowed shadow-sm shadow-violet-600/15 ${className}`}
+      className={`inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[13.5px] font-medium transition-colors disabled:opacity-60 disabled:cursor-not-allowed shadow-sm shadow-blue-600/15 ${className}`}
     >
       {children}
     </button>

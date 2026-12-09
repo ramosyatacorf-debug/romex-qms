@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, memo } from "react";
 import type { FormEvent, ReactNode } from "react";
 import Link from "next/link";
+import DashboardShell from "@/components/DashboardShell";
 import {
   ArrowLeft,
   Plus,
@@ -138,7 +139,7 @@ function emptyForm() {
 }
 
 const inputCls =
-  "w-full h-10 px-3 rounded-xl border border-slate-200/90 bg-white text-[13.5px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-500/10";
+  "w-full h-10 px-3 rounded-xl border border-slate-200/90 bg-white text-[13.5px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-500/10";
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -162,7 +163,7 @@ const PrensaRow = memo(function PrensaRow({
 }) {
   return (
     <div className="flex items-center gap-3 p-3.5 bg-white border border-slate-200/80 rounded-xl">
-      <div className="w-9 h-9 rounded-lg bg-sky-50 text-sky-700 flex items-center justify-center shrink-0 text-[12px] font-bold">
+      <div className="w-9 h-9 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center shrink-0 text-[12px] font-bold">
         P{e.prensa}
       </div>
       <div className="min-w-0 flex-1">
@@ -187,7 +188,7 @@ const PrensaRow = memo(function PrensaRow({
         <button type="button" onClick={() => onToggle(e.id)} className="p-2 rounded-lg text-slate-400 hover:bg-emerald-50 hover:text-emerald-600" title={e.liberado ? "Marcar pendiente" : "Liberar"}>
           {e.liberado ? <XCircle size={15} /> : <CheckCircle2 size={15} />}
         </button>
-        <button type="button" onClick={() => onView(e)} className="p-2 rounded-lg text-slate-400 hover:bg-sky-50 hover:text-sky-600" title="Ver"><Eye size={15} /></button>
+        <button type="button" onClick={() => onView(e)} className="p-2 rounded-lg text-slate-400 hover:bg-blue-50 hover:text-blue-600" title="Ver"><Eye size={15} /></button>
         <button type="button" onClick={() => onDelete(e.id)} className="p-2 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-500" title="Eliminar"><Trash2 size={15} /></button>
       </div>
     </div>
@@ -439,20 +440,21 @@ export default function RegistroPrensasPage() {
   }, []);
 
   return (
+    <DashboardShell>
     <div className="min-h-screen" style={{ background: "var(--md-surface)" }}>
-      <header className="sticky top-0 z-10 flex items-center gap-2.5 px-4 py-2.5 border-b" style={{ background: "var(--md-surface-container-low)", borderColor: "color-mix(in srgb, var(--md-outline-variant) 45%, transparent)" }}>
+      <header className="sticky top-0 z-10 h-[64px] flex items-center gap-2.5 px-4 sm:px-6 border-b" style={{ background: "var(--md-surface-container-low)", borderColor: "color-mix(in srgb, var(--md-outline-variant) 45%, transparent)" }}>
         <Link href="/dashboard/fisico-quimico" className="p-2 rounded-full hover:bg-[var(--md-surface-container)] shrink-0" aria-label="Volver al hub FQ"><ArrowLeft size={18} /></Link>
-        <Gauge size={18} className="text-sky-600 shrink-0" />
+        <Gauge size={18} className="text-blue-600 shrink-0" />
         <h1 className="text-[16px] font-medium truncate" style={{ color: "var(--md-on-surface)" }}>Registro de Prensas</h1>
-        <span className="hidden sm:inline text-[11px] px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 font-medium shrink-0">Torta Disco</span>
+        <span className="hidden sm:inline text-[11px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-medium shrink-0">Torta Disco</span>
         {vista === "lista" && (
-          <button type="button" onClick={goNuevo} className="ml-auto inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-sky-600 hover:bg-sky-700 text-white text-[13px] font-medium shrink-0">
+          <button type="button" onClick={goNuevo} className="ml-auto inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-[13px] font-medium shrink-0">
             <Plus size={15} /><span className="sm:inline">Nuevo</span>
           </button>
         )}
       </header>
 
-      <main className="max-w-5xl mx-auto px-4 py-5">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6">
         {vista === "lista" && (
           <>
             {hasData && (
@@ -465,15 +467,15 @@ export default function RegistroPrensasPage() {
                 </div>
                 <div className="mb-5 p-4 rounded-2xl border border-slate-200/80 bg-white">
                   <div className="flex items-center gap-2 mb-3">
-                    <Disc3 size={16} className="text-sky-600" />
+                    <Disc3 size={16} className="text-blue-600" />
                     <p className="text-[13px] font-semibold text-slate-800">Control % grasa por prensa</p>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     {([1, 2, 3] as PrensaN[]).map((p) => {
                       const s = stats.byPrensa[p];
                       return (
-                        <div key={p} className="p-3 rounded-xl bg-sky-50/60 border border-sky-100">
-                          <p className="text-[12px] font-semibold text-sky-800 mb-1">Prensa {p}</p>
+                        <div key={p} className="p-3 rounded-xl bg-blue-50/60 border border-blue-100">
+                          <p className="text-[12px] font-semibold text-blue-800 mb-1">Prensa {p}</p>
                           <p className="text-[11px] text-slate-600">n = {s.n}</p>
                           <p className="text-[13px] font-medium text-slate-800 mt-0.5">
                             prom {s.avgG != null ? `${s.avgG.toFixed(2)}%` : "—"}
@@ -513,14 +515,14 @@ export default function RegistroPrensasPage() {
               <div className="py-20 text-center text-[13px] text-slate-400">Cargando…</div>
             ) : sorted.length === 0 ? (
               <div className="flex flex-col items-center py-14 px-4">
-                <div className="w-14 h-14 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center mb-4">
+                <div className="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mb-4">
                   <Gauge size={26} />
                 </div>
                 <p className="text-[15px] font-medium text-slate-800 mb-1">Sin registros de prensa</p>
                 <p className="text-[13px] text-slate-500 mb-6 text-center max-w-sm">
                   Control productivo de Torta Disco: BigBag, prensa 1–3, humedad, % grasa y liberación.
                 </p>
-                <button type="button" onClick={goNuevo} className="inline-flex items-center gap-2 h-11 px-5 rounded-full bg-sky-600 hover:bg-sky-700 text-white text-[14px] font-medium">
+                <button type="button" onClick={goNuevo} className="inline-flex items-center gap-2 h-11 px-5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-[14px] font-medium">
                   <Plus size={16} /> Nuevo registro
                 </button>
               </div>
@@ -532,7 +534,7 @@ export default function RegistroPrensasPage() {
                   ))}
                 </div>
                 {sorted.length > 60 && !showMore && (
-                  <button type="button" onClick={() => setShowMore(true)} className="mt-3 w-full py-2.5 text-[13px] font-medium text-sky-600 hover:bg-sky-50 rounded-xl">
+                  <button type="button" onClick={() => setShowMore(true)} className="mt-3 w-full py-2.5 text-[13px] font-medium text-blue-600 hover:bg-blue-50 rounded-xl">
                     Mostrar todos ({sorted.length})
                   </button>
                 )}
@@ -610,7 +612,7 @@ export default function RegistroPrensasPage() {
                 <input type="number" step="0.001" value={form.pesoFinalGrasa ?? ""} onChange={(e) => setF("pesoFinalGrasa", num(e.target.value))} className={inputCls} />
               </Field>
               <Field label="% Grasa">
-                <div className={`${inputCls} flex items-center bg-sky-50 text-sky-800 font-semibold border-sky-200`}>
+                <div className={`${inputCls} flex items-center bg-blue-50 text-blue-800 font-semibold border-blue-200`}>
                   {grasaCalc != null ? fmt(grasaCalc, 4) : "—"}
                 </div>
               </Field>
@@ -625,7 +627,7 @@ export default function RegistroPrensasPage() {
                 <input type="number" step="0.001" value={form.pesoFinalCeniza ?? ""} onChange={(e) => setF("pesoFinalCeniza", num(e.target.value))} className={inputCls} />
               </Field>
               <Field label="% Ceniza">
-                <div className={`${inputCls} flex items-center bg-sky-50 text-sky-800 font-semibold border-sky-200`}>
+                <div className={`${inputCls} flex items-center bg-blue-50 text-blue-800 font-semibold border-blue-200`}>
                   {cenizaCalc != null ? fmt(cenizaCalc, 4) : "—"}
                 </div>
               </Field>
@@ -636,13 +638,13 @@ export default function RegistroPrensasPage() {
             </Field>
 
             <label className="inline-flex items-center gap-2 text-[13.5px] text-slate-700 cursor-pointer select-none mt-4 mb-5">
-              <input type="checkbox" checked={form.liberado} onChange={(e) => setF("liberado", e.target.checked)} className="w-4 h-4 rounded border-slate-300 text-sky-600" />
+              <input type="checkbox" checked={form.liberado} onChange={(e) => setF("liberado", e.target.checked)} className="w-4 h-4 rounded border-slate-300 text-blue-600" />
               Marcar como liberado
             </label>
 
             <div className="flex gap-2.5 mt-2">
               <button type="button" onClick={() => setVista("lista")} className="h-11 px-5 rounded-xl border border-slate-200 text-[14px] font-medium text-slate-600 hover:bg-slate-50">Cancelar</button>
-              <button type="submit" disabled={saving} className="inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[14px] font-medium disabled:opacity-60">
+              <button type="submit" disabled={saving} className="inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[14px] font-medium disabled:opacity-60">
                 <Save size={15} />{saving ? "Guardando…" : "Guardar"}
               </button>
             </div>
@@ -677,6 +679,7 @@ export default function RegistroPrensasPage() {
         )}
       </main>
     </div>
+    </DashboardShell>
   );
 }
 

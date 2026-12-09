@@ -4,6 +4,8 @@
 
 /* Material Design 3 — Design Tokens (RomEx) */
 :root {
+  --font-geist-sans: "Segoe UI", Arial, sans-serif;
+  --font-geist-mono: Consolas, "Courier New", monospace;
   --md-primary: #1b6ef3;
   --md-on-primary: #ffffff;
   --md-primary-container: #d6e3ff;

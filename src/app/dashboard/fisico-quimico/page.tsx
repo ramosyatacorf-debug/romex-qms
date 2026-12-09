@@ -4,15 +4,8 @@ import { useEffect, useState, useCallback } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import {
-  Home,
-  LayoutGrid,
-  Settings,
-  BarChart3,
-  Info,
-  LogOut,
   ArrowRight,
   FlaskConical,
-  ChevronDown,
   CalendarDays,
   Clock,
   Beaker,
@@ -27,12 +20,14 @@ import {
   Loader2,
 } from "lucide-react";
 import { FQ_MODULES } from "@/lib/fq-modules";
+import DashboardShell from "@/components/DashboardShell";
 import { importAllFqData, type ImportResult } from "@/lib/fq-import";
 
 const ICONS: Record<string, ReactNode> = {
   "torta-trozada": <Beaker size={26} strokeWidth={1.6} />,
   "torta-alcalina": <FlaskConical size={26} strokeWidth={1.6} />,
   cocoa: <Leaf size={26} strokeWidth={1.6} />,
+  "nibs-cascara": <Leaf size={26} strokeWidth={1.6} />,
   manteca: <Droplets size={26} strokeWidth={1.6} />,
   licor: <Beaker size={26} strokeWidth={1.6} />,
   prensa: <Disc3 size={26} strokeWidth={1.6} />,
@@ -43,12 +38,13 @@ const ICONS: Record<string, ReactNode> = {
 };
 
 const COLORS: Record<string, { bg: string; color: string; arrow: string }> = {
-  "torta-trozada": { bg: "bg-violet-100", color: "text-violet-600", arrow: "bg-violet-500" },
+  "torta-trozada": { bg: "bg-blue-100", color: "text-blue-600", arrow: "bg-blue-500" },
   "torta-alcalina": { bg: "bg-indigo-100", color: "text-indigo-600", arrow: "bg-indigo-500" },
   cocoa: { bg: "bg-amber-100", color: "text-amber-700", arrow: "bg-amber-500" },
+  "nibs-cascara": { bg: "bg-orange-100", color: "text-orange-700", arrow: "bg-orange-500" },
   manteca: { bg: "bg-yellow-100", color: "text-yellow-700", arrow: "bg-yellow-500" },
   licor: { bg: "bg-rose-100", color: "text-rose-600", arrow: "bg-rose-500" },
-  prensa: { bg: "bg-sky-100", color: "text-sky-600", arrow: "bg-sky-500" },
+  prensa: { bg: "bg-blue-100", color: "text-blue-600", arrow: "bg-blue-500" },
   "registro-prensas": { bg: "bg-blue-100", color: "text-blue-700", arrow: "bg-blue-600" },
   "validacion-licor": { bg: "bg-emerald-100", color: "text-emerald-600", arrow: "bg-emerald-500" },
   "grasa-nirs": { bg: "bg-cyan-100", color: "text-cyan-700", arrow: "bg-cyan-500" },
@@ -77,15 +73,6 @@ export default function FisicoQuimicoHubPage() {
     second: "2-digit",
     hour12: false,
   });
-
-  const showSoon = (label: string) => {
-    setToast(`${label} estará disponible próximamente.`);
-    setTimeout(() => setToast(""), 2800);
-  };
-
-  const scrollToModules = () => {
-    document.getElementById("modulos-fq")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
 
   const handleImport = useCallback(
     async (mode: "replace" | "skip-if-has-data") => {
@@ -120,43 +107,8 @@ export default function FisicoQuimicoHubPage() {
   );
 
   return (
-    <div className="min-h-screen flex bg-[#eef3fb]">
-      <aside className="hidden md:flex w-[232px] shrink-0 flex-col bg-white border-r border-slate-200/80">
-        <div className="px-5 pt-6 pb-5">
-          <div className="flex items-center gap-2.5">
-            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-violet-400 to-indigo-600 text-white flex items-center justify-center shadow-md shadow-violet-500/25">
-              <FlaskConical size={22} strokeWidth={1.8} />
-            </div>
-            <div>
-              <p className="text-[16px] font-bold text-slate-800 tracking-tight leading-none">RomEx</p>
-              <p className="text-[10px] text-slate-400 mt-1 leading-tight">Físico Químico</p>
-            </div>
-          </div>
-        </div>
-
-        <nav className="flex-1 px-3 space-y-0.5">
-          <SideItem href="/dashboard/fisico-quimico" icon={<Home size={17} />} label="Inicio" active />
-          <SideItem onSoon={scrollToModules} icon={<LayoutGrid size={17} />} label="Módulos" />
-          <SideItem onSoon={() => showSoon("Configuración")} icon={<Settings size={17} />} label="Configuración" />
-          <SideItem onSoon={() => showSoon("Reportes")} icon={<BarChart3 size={17} />} label="Reportes" />
-          <SideItem onSoon={() => showSoon("Acerca de")} icon={<Info size={17} />} label="Acerca de" />
-          <div className="pt-2">
-            <SideItem href="/dashboard" icon={<LogOut size={17} />} label="Salir" />
-          </div>
-        </nav>
-
-        <div className="px-4 py-4 border-t border-slate-100">
-          <div className="flex items-center gap-2.5 px-2 py-2 rounded-xl hover:bg-slate-50 cursor-pointer">
-            <div className="w-8 h-8 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-[12px] font-semibold">R</div>
-            <div className="min-w-0 flex-1">
-              <p className="text-[12.5px] font-medium text-slate-700 truncate">Usuario</p>
-              <p className="text-[11px] text-slate-400">Laboratorio</p>
-            </div>
-            <ChevronDown size={14} className="text-slate-400" />
-          </div>
-        </div>
-      </aside>
-
+    <DashboardShell>
+      <div className="min-h-screen flex flex-col bg-[var(--md-surface)]">
       <div className="flex-1 flex flex-col min-w-0">
         <header className="h-[64px] bg-white/80 backdrop-blur border-b border-slate-200/70 px-5 sm:px-8 flex items-center justify-between gap-4">
           <div className="min-w-0">
@@ -179,8 +131,8 @@ export default function FisicoQuimicoHubPage() {
 
         <main className="flex-1 px-5 sm:px-8 py-7 sm:py-8 relative overflow-hidden">
           <div className="pointer-events-none absolute right-0 top-0 w-[420px] h-[420px] opacity-[0.12]">
-            <div className="absolute right-10 top-8 w-40 h-40 rounded-full border-2 border-violet-400" />
-            <div className="absolute right-28 top-24 w-24 h-24 rounded-full border border-violet-300" />
+            <div className="absolute right-10 top-8 w-40 h-40 rounded-full border-2 border-blue-400" />
+            <div className="absolute right-28 top-24 w-24 h-24 rounded-full border border-blue-300" />
           </div>
 
           <div className="relative max-w-5xl">
@@ -198,7 +150,7 @@ export default function FisicoQuimicoHubPage() {
                   type="button"
                   disabled={importing}
                   onClick={() => handleImport("skip-if-has-data")}
-                  className="inline-flex items-center gap-2 h-10 px-4 rounded-full border border-violet-200 bg-white text-violet-700 text-[13px] font-medium hover:bg-violet-50 disabled:opacity-60"
+                  className="inline-flex items-center gap-2 h-10 px-4 rounded-full border border-blue-200 bg-white text-blue-700 text-[13px] font-medium hover:bg-blue-50 disabled:opacity-60"
                 >
                   {importing ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />}
                   Completar vacíos
@@ -207,7 +159,7 @@ export default function FisicoQuimicoHubPage() {
                   type="button"
                   disabled={importing}
                   onClick={() => handleImport("replace")}
-                  className="inline-flex items-center gap-2 h-10 px-4 rounded-full bg-violet-600 hover:bg-violet-700 text-white text-[13px] font-medium disabled:opacity-60"
+                  className="inline-flex items-center gap-2 h-10 px-4 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-[13px] font-medium disabled:opacity-60"
                 >
                   {importing ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />}
                   Cargar Excel 2026
@@ -235,7 +187,7 @@ export default function FisicoQuimicoHubPage() {
                 const href = `/dashboard/fisico-quimico/${m.slug}`;
                 return (
                   <Link key={m.slug} href={href} className="block">
-                    <div className="group relative bg-white rounded-2xl border border-slate-100 p-5 min-h-[118px] transition-all duration-200 hover:shadow-[0_8px_30px_rgba(30,58,138,0.08)] hover:border-slate-200 cursor-pointer">
+                    <div className="qms-card group relative rounded-2xl p-5 min-h-[118px] transition-all duration-200 hover:shadow-[0_8px_30px_rgba(30,58,138,0.08)] hover:border-slate-300 cursor-pointer">
                       <div className="flex items-start gap-4">
                         <div className={`w-14 h-14 rounded-2xl ${c.bg} ${c.color} flex items-center justify-center shrink-0`}>
                           {ICONS[m.slug] || <FlaskConical size={26} />}
@@ -279,41 +231,7 @@ export default function FisicoQuimicoHubPage() {
         </div>
       )}
     </div>
+    </DashboardShell>
   );
 }
 
-function SideItem({
-  href,
-  icon,
-  label,
-  active,
-  onSoon,
-}: {
-  href?: string;
-  icon: ReactNode;
-  label: string;
-  active?: boolean;
-  onSoon?: () => void;
-}) {
-  const className = `flex items-center gap-2.5 h-10 px-3 rounded-xl text-[13px] font-medium transition-colors w-full text-left ${
-    active ? "bg-violet-50 text-violet-700" : "text-slate-500 hover:bg-slate-50 hover:text-slate-800"
-  }`;
-  const inner = (
-    <>
-      <span className={active ? "text-violet-600" : "text-slate-400"}>{icon}</span>
-      <span className="flex-1">{label}</span>
-    </>
-  );
-  if (onSoon) {
-    return (
-      <button type="button" onClick={onSoon} className={className}>
-        {inner}
-      </button>
-    );
-  }
-  return (
-    <Link href={href || "#"} className={className}>
-      {inner}
-    </Link>
-  );
-}

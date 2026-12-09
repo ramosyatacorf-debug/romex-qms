@@ -110,7 +110,7 @@ function emptyLecturas(): Lectura[] {
 }
 
 const inputClass =
-  "w-full h-10 px-3 rounded-lg border border-slate-200 text-[13.5px] text-slate-800 outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/10";
+  "w-full h-10 px-3 rounded-lg border border-slate-200 text-[13.5px] text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10";
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -202,7 +202,7 @@ export default function AmbientesPage() {
             <button
               type="button"
               onClick={() => setMode("nuevo")}
-              className="inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-[14px] font-medium"
+              className="inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[14px] font-medium"
             >
               <Plus size={16} /> Nueva lectura
             </button>
@@ -215,7 +215,7 @@ export default function AmbientesPage() {
               <button
                 type="button"
                 onClick={() => setMode("nuevo")}
-                className="inline-flex items-center gap-2 h-10 px-4 rounded-xl bg-violet-600 text-white text-[13.5px] font-medium"
+                className="inline-flex items-center gap-2 h-10 px-4 rounded-xl bg-blue-600 text-white text-[13.5px] font-medium"
               >
                 <Plus size={15} /> Nueva lectura
               </button>
@@ -239,7 +239,7 @@ export default function AmbientesPage() {
                       setSelected(r);
                       setMode("ver");
                     }}
-                    className="p-2 rounded-lg hover:bg-violet-50 text-slate-400 hover:text-violet-600"
+                    className="p-2 rounded-lg hover:bg-blue-50 text-slate-400 hover:text-blue-600"
                   >
                     <Eye size={16} />
                   </button>
@@ -358,7 +358,7 @@ export default function AmbientesPage() {
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-[14px] font-medium disabled:opacity-60"
+              className="inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[14px] font-medium disabled:opacity-60"
             >
               <Save size={15} /> {saving ? "Guardando..." : "Guardar"}
             </button>

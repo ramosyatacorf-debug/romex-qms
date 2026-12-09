@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { safeGetJSON, safeSetJSON } from "@/lib/safe-storage";
 import Link from "next/link";
+import DashboardShell from "@/components/DashboardShell";
 import {
   FolderOpen,
   Folder,
@@ -225,6 +226,7 @@ export default function GuiasPage() {
     (vista === "carpetas" && anioSel != null && mesSel != null);
 
   return (
+    <DashboardShell>
     <div className="min-h-screen" style={{ background: "var(--md-surface)" }}>
       <header
         className="sticky top-0 z-10 flex items-center gap-3 px-4 py-3 border-b"
@@ -429,6 +431,7 @@ export default function GuiasPage() {
         </div>
       )}
     </div>
+    </DashboardShell>
   );
 }
 

@@ -11,17 +11,18 @@ import {
   User,
   Microscope,
   FolderOpen,
-  ArrowLeft,
   Thermometer,
   Bug,
   FileText,
   Warehouse,
+  Package,
   Activity,
   FlaskConical,
   BarChart3,
 } from "lucide-react";
 import QualyIcon from "@/components/QualyIcon";
 import RomexLogo from "@/components/RomexLogo";
+import { FQ_MODULES } from "@/lib/fq-modules";
 
 interface SidebarProps {
   userName?: string;
@@ -85,11 +86,11 @@ function PortalNav({ collapsed, pathname }: { collapsed: boolean; pathname: stri
       )}
       {collapsed && <div className="h-3" />}
 
-      <NavLink href="/dashboard/microbiologia" active={false} collapsed={collapsed} external icon={<Microscope size={18} strokeWidth={1.8} className="shrink-0" />}>
+      <NavLink href="/dashboard/microbiologia" active={pathname.startsWith("/dashboard/microbiologia")} collapsed={collapsed} external icon={<Microscope size={18} strokeWidth={1.8} className="shrink-0" />}>
         Microbiología
       </NavLink>
 
-      <NavLink href="/dashboard/guias" active={false} collapsed={collapsed} external icon={<FolderOpen size={18} strokeWidth={1.8} className="shrink-0" />}>
+      <NavLink href="/dashboard/guias" active={pathname.startsWith("/dashboard/guias")} collapsed={collapsed} external icon={<FolderOpen size={18} strokeWidth={1.8} className="shrink-0" />}>
         Gestión de Guías
       </NavLink>
 
@@ -108,9 +109,23 @@ function PortalNav({ collapsed, pathname }: { collapsed: boolean; pathname: stri
   );
 }
 
+function GuideNav({ collapsed, pathname }: { collapsed: boolean; pathname: string }) {
+  return (
+    <>
+      <NavLink href="/dashboard" active={false} collapsed={collapsed} icon={<Home size={17} className="shrink-0" />}>
+        Portal
+      </NavLink>
+      {!collapsed && <p className="px-3 pt-4 pb-1.5 text-[11px] font-medium uppercase tracking-[0.08em]" style={{ color: "var(--md-on-surface-variant)" }}>Área de análisis</p>}
+      <NavLink href="/dashboard/guias" active={pathname.startsWith("/dashboard/guias")} collapsed={collapsed} icon={<FolderOpen size={17} className="shrink-0" />}>
+        Gestión de Guías
+      </NavLink>
+    </>
+  );
+}
+
 function MicroNav({ collapsed, pathname }: { collapsed: boolean; pathname: string }) {
   const items = [
-    { href: "/dashboard/microbiologia", label: "Inicio del módulo", icon: <Home size={17} className="shrink-0" />, exact: true },
+    { href: "/dashboard/microbiologia", label: "Inicio", icon: <Home size={17} className="shrink-0" />, exact: true },
     { href: "/dashboard/microbiologia/registros", label: "Registros micro", icon: <Microscope size={17} className="shrink-0" /> },
     { href: "/dashboard/microbiologia/enterobacterias", label: "Enterobacterias", icon: <FileText size={17} className="shrink-0" /> },
     { href: "/dashboard/microbiologia/ambientes", label: "Ambientes", icon: <Thermometer size={17} className="shrink-0" /> },
@@ -118,23 +133,22 @@ function MicroNav({ collapsed, pathname }: { collapsed: boolean; pathname: strin
     { href: "/dashboard/microbiologia/plagas", label: "Plagas", icon: <Bug size={17} className="shrink-0" /> },
     { href: "/dashboard/microbiologia/almacenes", label: "Almacenes", icon: <Warehouse size={17} className="shrink-0" /> },
     { href: "/dashboard/microbiologia/monitoreo", label: "Monitoreo", icon: <Activity size={17} className="shrink-0" /> },
+    { href: "/dashboard/microbiologia/pac", label: "PAC", icon: <FileText size={17} className="shrink-0" /> },
+    { href: "/dashboard/microbiologia/grano", label: "Grano", icon: <Package size={17} className="shrink-0" /> },
   ];
+
+  const current = items.find((item) => item.exact ? pathname === item.href : pathname.startsWith(item.href));
+  const isModuleHome = pathname === "/dashboard/microbiologia";
 
   return (
     <>
       <Link href="/dashboard" title="Volver al portal QMS" className={`flex items-center gap-3 px-3 py-2.5 text-[13px] font-medium transition-colors mb-2 ${collapsed ? "justify-center px-0" : ""}`} style={{ color: "var(--md-on-surface-variant)", borderRadius: "var(--md-radius-full)" }}>
-        <ArrowLeft size={16} className="shrink-0" />
-        {!collapsed && <span>Portal QMS</span>}
+        <Home size={17} className="shrink-0" />
+        {!collapsed && <span>Portal</span>}
       </Link>
 
-      {!collapsed && (
-        <div className="px-3 py-2 mb-1">
-          <p className="text-[11px] font-medium uppercase tracking-[0.08em]" style={{ color: "var(--md-primary)" }}>Microbiología</p>
-          <p className="text-[11px] mt-0.5" style={{ color: "var(--md-on-surface-variant)" }}>Sistema de laboratorio</p>
-        </div>
-      )}
-
-      {items.map((item) => {
+      {!collapsed && <div className="px-3 py-2 mb-1"><p className="text-[11px] font-medium uppercase tracking-[0.08em]" style={{ color: "var(--md-on-surface-variant)" }}>Área de análisis</p></div>}
+      {(isModuleHome ? items : current ? [current] : []).map((item) => {
         const active = item.exact ? pathname === item.href : pathname.startsWith(item.href);
         return (
           <NavLink key={item.href} href={item.href} active={active} collapsed={collapsed} icon={item.icon}>
@@ -155,18 +169,51 @@ function ClipboardIcon() {
   );
 }
 
+function FqNav({ collapsed, pathname }: { collapsed: boolean; pathname: string }) {
+  const isModuleHome = pathname === "/dashboard/fisico-quimico";
+  const current = FQ_MODULES.find((module) => pathname === "/dashboard/fisico-quimico/" + module.slug);
+  return (
+    <>
+      <Link
+        href="/dashboard"
+        title="Volver al portal QMS"
+        className={"flex items-center gap-3 px-3 py-2.5 text-[13px] font-medium transition-colors mb-2 " + (collapsed ? "justify-center px-0" : "")}
+        style={{ color: "var(--md-on-surface-variant)", borderRadius: "var(--md-radius-full)" }}
+      >
+        <Home size={17} className="shrink-0" />
+        {!collapsed && <span>Portal</span>}
+      </Link>
+      {!collapsed && <div className="px-3 py-2 mb-1"><p className="text-[11px] font-medium uppercase tracking-[0.08em]" style={{ color: "var(--md-on-surface-variant)" }}>Área de análisis</p></div>}
+      {isModuleHome && <NavLink href="/dashboard/fisico-quimico" active collapsed={collapsed} icon={<Home size={17} className="shrink-0" />}>Inicio</NavLink>}
+      {(isModuleHome ? FQ_MODULES : current ? [current] : []).map((module) => {
+        const href = "/dashboard/fisico-quimico/" + module.slug;
+        return (
+          <NavLink
+            key={module.slug}
+            href={href}
+            active={pathname === href}
+            collapsed={collapsed}
+            icon={<FlaskConical size={17} className="shrink-0" />}
+          >
+            {module.title}
+          </NavLink>
+        );
+      })}
+    </>
+  );
+}
+
 function QualyNav({ collapsed }: { collapsed: boolean }) {
   return (
     <>
       <Link href="/dashboard" title="Volver al portal QMS" className={`flex items-center gap-3 px-3 py-2.5 text-[13px] font-medium transition-colors mb-2 ${collapsed ? "justify-center px-0" : ""}`} style={{ color: "var(--md-on-surface-variant)", borderRadius: "var(--md-radius-full)" }}>
-        <ArrowLeft size={16} className="shrink-0" />
-        {!collapsed && <span>Portal QMS</span>}
+        <Home size={17} className="shrink-0" />
+        {!collapsed && <span>Portal</span>}
       </Link>
 
       {!collapsed && (
         <div className="px-3 py-2 mb-1">
-          <p className="text-[11px] font-medium uppercase tracking-[0.08em]" style={{ color: "var(--md-primary)" }}>Qualy AI</p>
-          <p className="text-[11px] mt-0.5" style={{ color: "var(--md-on-surface-variant)" }}>Asistente inteligente</p>
+          <p className="text-[11px] font-medium uppercase tracking-[0.08em]" style={{ color: "var(--md-on-surface-variant)" }}>Área de análisis</p>
         </div>
       )}
 
@@ -179,9 +226,11 @@ function QualyNav({ collapsed }: { collapsed: boolean }) {
 
 export default function Sidebar({ userName = "Rodrigo Ramos Yataco", collapsed, onToggle }: SidebarProps) {
   const pathname = usePathname();
-  const isMicroSub = pathname.startsWith("/dashboard/microbiologia/") && pathname !== "/dashboard/microbiologia";
+  const isMicro = pathname.startsWith("/dashboard/microbiologia");
+  const isFq = pathname.startsWith("/dashboard/fisico-quimico");
   const isQualy = pathname.startsWith("/dashboard/qualy-ai");
-  const isPortal = !isMicroSub && !isQualy;
+  const isGuide = pathname.startsWith("/dashboard/guias");
+  const isPortal = pathname === "/dashboard";
 
   return (
     <aside
@@ -204,7 +253,9 @@ export default function Sidebar({ userName = "Rodrigo Ramos Yataco", collapsed, 
 
       <nav className="flex-1 py-4 px-2.5 space-y-0.5 overflow-y-auto">
         {isPortal && <PortalNav collapsed={collapsed} pathname={pathname} />}
-        {isMicroSub && <MicroNav collapsed={collapsed} pathname={pathname} />}
+        {isGuide && <GuideNav collapsed={collapsed} pathname={pathname} />}
+        {isMicro && <MicroNav collapsed={collapsed} pathname={pathname} />}
+        {isFq && <FqNav collapsed={collapsed} pathname={pathname} />}
         {isQualy && <QualyNav collapsed={collapsed} />}
       </nav>
 
