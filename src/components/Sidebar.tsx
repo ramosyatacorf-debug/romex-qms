@@ -19,7 +19,7 @@ import {
   Package,
   Activity,
   FlaskConical,
-  BarChart3,
+  LayoutGrid,
   LayoutDashboard,
 } from "lucide-react";
 import QualyIcon from "@/components/QualyIcon";
@@ -70,74 +70,32 @@ function NavLink({
   );
 }
 
-/** Portal: Módulos (lab) agrupados; Qualy AI aparte. Todo en la misma pestaña. */
+/**
+ * Portal: solo Portal + una opción "Módulos" (va a la grilla del portal)
+ * + Qualy AI. Los sistemas individuales NO se listan aquí.
+ */
 function PortalNav({ collapsed, pathname }: { collapsed: boolean; pathname: string }) {
+  const onPortal = pathname === "/dashboard";
+
   return (
     <>
       <NavLink
         href="/dashboard"
-        active={pathname === "/dashboard"}
+        active={onPortal}
         collapsed={collapsed}
-        icon={<Home size={18} strokeWidth={pathname === "/dashboard" ? 2.2 : 1.8} className="shrink-0" />}
+        icon={<Home size={18} strokeWidth={onPortal ? 2.2 : 1.8} className="shrink-0" />}
       >
         Portal
       </NavLink>
 
-      {!collapsed && (
-        <p
-          className="px-3 pt-5 pb-1.5 text-[11px] font-medium uppercase tracking-[0.08em]"
-          style={{ color: "var(--md-on-surface-variant)" }}
-        >
-          Módulos
-        </p>
-      )}
-      {collapsed && <div className="h-3" />}
-
       <NavLink
-        href="/dashboard/microbiologia"
-        active={pathname.startsWith("/dashboard/microbiologia")}
+        href="/dashboard#modulos"
+        active={false}
         collapsed={collapsed}
-        icon={<Microscope size={18} strokeWidth={1.8} className="shrink-0" />}
+        icon={<LayoutGrid size={18} strokeWidth={1.8} className="shrink-0" />}
       >
-        Microbiología
+        Módulos
       </NavLink>
-
-      <NavLink
-        href="/dashboard/guias"
-        active={pathname.startsWith("/dashboard/guias")}
-        collapsed={collapsed}
-        icon={<FolderOpen size={18} strokeWidth={1.8} className="shrink-0" />}
-      >
-        Gestión de Guías
-      </NavLink>
-
-      <NavLink
-        href="/dashboard/fisico-quimico"
-        active={pathname.startsWith("/dashboard/fisico-quimico")}
-        collapsed={collapsed}
-        icon={<FlaskConical size={18} strokeWidth={1.8} className="shrink-0" />}
-      >
-        Físico Químico
-      </NavLink>
-
-      <NavLink
-        href="/dashboard/estudio-vida-util"
-        active={pathname.startsWith("/dashboard/estudio-vida-util")}
-        collapsed={collapsed}
-        icon={<BarChart3 size={18} strokeWidth={1.8} className="shrink-0" />}
-      >
-        Estudio de vida útil
-      </NavLink>
-
-      {!collapsed && (
-        <p
-          className="px-3 pt-5 pb-1.5 text-[11px] font-medium uppercase tracking-[0.08em]"
-          style={{ color: "var(--md-on-surface-variant)" }}
-        >
-          Asistente
-        </p>
-      )}
-      {collapsed && <div className="h-2" />}
 
       <NavLink
         href="/dashboard/qualy-ai"
@@ -157,13 +115,14 @@ function GuideNavInner({ collapsed }: { collapsed: boolean }) {
 
   return (
     <>
+      {/* Vuelve al hub de Guías, no al portal general */}
       <NavLink
-        href="/dashboard"
-        active={false}
+        href="/dashboard/guias?vista=inicio"
+        active={vista === "inicio"}
         collapsed={collapsed}
-        icon={<LayoutDashboard size={17} className="shrink-0" />}
+        icon={<Home size={17} className="shrink-0" />}
       >
-        Portal QMS
+        Inicio
       </NavLink>
 
       {!collapsed && (
@@ -176,14 +135,6 @@ function GuideNavInner({ collapsed }: { collapsed: boolean }) {
       )}
       {collapsed && <div className="h-3" />}
 
-      <NavLink
-        href="/dashboard/guias?vista=inicio"
-        active={vista === "inicio"}
-        collapsed={collapsed}
-        icon={<Home size={17} className="shrink-0" />}
-      >
-        Inicio
-      </NavLink>
       <NavLink
         href="/dashboard/guias?vista=carpetas"
         active={vista === "carpetas"}
@@ -200,6 +151,17 @@ function GuideNavInner({ collapsed }: { collapsed: boolean }) {
       >
         Buscar
       </NavLink>
+
+      <div className="pt-2">
+        <NavLink
+          href="/dashboard"
+          active={false}
+          collapsed={collapsed}
+          icon={<LayoutDashboard size={17} className="shrink-0" />}
+        >
+          Portal QMS
+        </NavLink>
+      </div>
     </>
   );
 }
@@ -237,24 +199,30 @@ function MicroNav({ collapsed, pathname }: { collapsed: boolean; pathname: strin
 
   return (
     <>
+      {/* Desde un submódulo vuelve al hub de Microbiología, no al portal */}
       <Link
-        href="/dashboard"
-        title="Volver al portal QMS"
+        href="/dashboard/microbiologia"
+        title="Volver a Microbiología"
         className={`flex items-center gap-3 px-3 py-2.5 text-[13px] font-medium transition-colors mb-2 ${collapsed ? "justify-center px-0" : ""}`}
-        style={{ color: "var(--md-on-surface-variant)", borderRadius: "var(--md-radius-full)" }}
+        style={{
+          color: isModuleHome ? "var(--md-on-secondary-container)" : "var(--md-on-surface-variant)",
+          borderRadius: "var(--md-radius-full)",
+          background: isModuleHome ? "var(--md-secondary-container)" : undefined,
+        }}
       >
-        <LayoutDashboard size={17} className="shrink-0" />
-        {!collapsed && <span>Portal QMS</span>}
+        <Microscope size={17} className="shrink-0" />
+        {!collapsed && <span>Microbiología</span>}
       </Link>
 
       {!collapsed && (
         <div className="px-3 py-2 mb-1">
           <p className="text-[11px] font-medium uppercase tracking-[0.08em]" style={{ color: "var(--md-on-surface-variant)" }}>
-            Submódulos
+            Área de análisis
           </p>
         </div>
       )}
-      {(isModuleHome ? items : current ? [current] : []).map((item) => {
+
+      {(isModuleHome ? items.filter((i) => !i.exact) : current && !current.exact ? [current] : []).map((item) => {
         const active = item.exact ? pathname === item.href : pathname.startsWith(item.href);
         return (
           <NavLink key={item.href} href={item.href} active={active} collapsed={collapsed} icon={item.icon}>
@@ -262,6 +230,17 @@ function MicroNav({ collapsed, pathname }: { collapsed: boolean; pathname: strin
           </NavLink>
         );
       })}
+
+      <div className="pt-2">
+        <NavLink
+          href="/dashboard"
+          active={false}
+          collapsed={collapsed}
+          icon={<LayoutDashboard size={17} className="shrink-0" />}
+        >
+          Portal QMS
+        </NavLink>
+      </div>
     </>
   );
 }
@@ -288,32 +267,35 @@ function ClipboardIcon() {
 function FqNav({ collapsed, pathname }: { collapsed: boolean; pathname: string }) {
   const isModuleHome = pathname === "/dashboard/fisico-quimico";
   const current = FQ_MODULES.find((module) => pathname === "/dashboard/fisico-quimico/" + module.slug);
+
   return (
     <>
+      {/* Desde un submódulo vuelve al hub de Físico Químico */}
       <Link
-        href="/dashboard"
-        title="Volver al portal QMS"
+        href="/dashboard/fisico-quimico"
+        title="Volver a Físico Químico"
         className={
           "flex items-center gap-3 px-3 py-2.5 text-[13px] font-medium transition-colors mb-2 " +
           (collapsed ? "justify-center px-0" : "")
         }
-        style={{ color: "var(--md-on-surface-variant)", borderRadius: "var(--md-radius-full)" }}
+        style={{
+          color: isModuleHome ? "var(--md-on-secondary-container)" : "var(--md-on-surface-variant)",
+          borderRadius: "var(--md-radius-full)",
+          background: isModuleHome ? "var(--md-secondary-container)" : undefined,
+        }}
       >
-        <LayoutDashboard size={17} className="shrink-0" />
-        {!collapsed && <span>Portal QMS</span>}
+        <FlaskConical size={17} className="shrink-0" />
+        {!collapsed && <span>Físico Químico</span>}
       </Link>
+
       {!collapsed && (
         <div className="px-3 py-2 mb-1">
           <p className="text-[11px] font-medium uppercase tracking-[0.08em]" style={{ color: "var(--md-on-surface-variant)" }}>
-            Submódulos
+            Área de análisis
           </p>
         </div>
       )}
-      {isModuleHome && (
-        <NavLink href="/dashboard/fisico-quimico" active collapsed={collapsed} icon={<Home size={17} className="shrink-0" />}>
-          Inicio
-        </NavLink>
-      )}
+
       {(isModuleHome ? FQ_MODULES : current ? [current] : []).map((module) => {
         const href = "/dashboard/fisico-quimico/" + module.slug;
         return (
@@ -328,6 +310,17 @@ function FqNav({ collapsed, pathname }: { collapsed: boolean; pathname: string }
           </NavLink>
         );
       })}
+
+      <div className="pt-2">
+        <NavLink
+          href="/dashboard"
+          active={false}
+          collapsed={collapsed}
+          icon={<LayoutDashboard size={17} className="shrink-0" />}
+        >
+          Portal QMS
+        </NavLink>
+      </div>
     </>
   );
 }
@@ -335,15 +328,14 @@ function FqNav({ collapsed, pathname }: { collapsed: boolean; pathname: string }
 function QualyNav({ collapsed }: { collapsed: boolean }) {
   return (
     <>
-      <Link
+      <NavLink
         href="/dashboard"
-        title="Volver al portal QMS"
-        className={`flex items-center gap-3 px-3 py-2.5 text-[13px] font-medium transition-colors mb-2 ${collapsed ? "justify-center px-0" : ""}`}
-        style={{ color: "var(--md-on-surface-variant)", borderRadius: "var(--md-radius-full)" }}
+        active={false}
+        collapsed={collapsed}
+        icon={<LayoutDashboard size={17} className="shrink-0" />}
       >
-        <LayoutDashboard size={17} className="shrink-0" />
-        {!collapsed && <span>Portal QMS</span>}
-      </Link>
+        Portal QMS
+      </NavLink>
 
       {!collapsed && (
         <div className="px-3 py-2 mb-1">
