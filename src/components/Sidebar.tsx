@@ -70,10 +70,6 @@ function NavLink({
   );
 }
 
-/**
- * Portal: solo Portal + una opción "Módulos" (va a la grilla del portal)
- * + Qualy AI. Los sistemas individuales NO se listan aquí.
- */
 function PortalNav({ collapsed, pathname }: { collapsed: boolean; pathname: string }) {
   const onPortal = pathname === "/dashboard";
 
@@ -115,7 +111,6 @@ function GuideNavInner({ collapsed }: { collapsed: boolean }) {
 
   return (
     <>
-      {/* Vuelve al hub de Guías, no al portal general */}
       <NavLink
         href="/dashboard/guias?vista=inicio"
         active={vista === "inicio"}
@@ -199,11 +194,10 @@ function MicroNav({ collapsed, pathname }: { collapsed: boolean; pathname: strin
 
   return (
     <>
-      {/* Desde un submódulo vuelve al hub de Microbiología, no al portal */}
       <Link
         href="/dashboard/microbiologia"
         title="Volver a Microbiología"
-        className={`flex items-center gap-3 px-3 py-2.5 text-[13px] font-medium transition-colors mb-2 ${collapsed ? "justify-center px-0" : ""}`}
+        className={`flex items-center gap-3 px-3 py-2.5 text-[13px] font-medium transition-colors ${collapsed ? "justify-center px-0" : ""}`}
         style={{
           color: isModuleHome ? "var(--md-on-secondary-container)" : "var(--md-on-surface-variant)",
           borderRadius: "var(--md-radius-full)",
@@ -214,8 +208,17 @@ function MicroNav({ collapsed, pathname }: { collapsed: boolean; pathname: strin
         {!collapsed && <span>Microbiología</span>}
       </Link>
 
+      <NavLink
+        href="/dashboard"
+        active={false}
+        collapsed={collapsed}
+        icon={<LayoutDashboard size={17} className="shrink-0" />}
+      >
+        Portal QMS
+      </NavLink>
+
       {!collapsed && (
-        <div className="px-3 py-2 mb-1">
+        <div className="px-3 py-2 mb-1 mt-1">
           <p className="text-[11px] font-medium uppercase tracking-[0.08em]" style={{ color: "var(--md-on-surface-variant)" }}>
             Área de análisis
           </p>
@@ -230,17 +233,6 @@ function MicroNav({ collapsed, pathname }: { collapsed: boolean; pathname: strin
           </NavLink>
         );
       })}
-
-      <div className="pt-2">
-        <NavLink
-          href="/dashboard"
-          active={false}
-          collapsed={collapsed}
-          icon={<LayoutDashboard size={17} className="shrink-0" />}
-        >
-          Portal QMS
-        </NavLink>
-      </div>
     </>
   );
 }
@@ -270,12 +262,11 @@ function FqNav({ collapsed, pathname }: { collapsed: boolean; pathname: string }
 
   return (
     <>
-      {/* Desde un submódulo vuelve al hub de Físico Químico */}
       <Link
         href="/dashboard/fisico-quimico"
         title="Volver a Físico Químico"
         className={
-          "flex items-center gap-3 px-3 py-2.5 text-[13px] font-medium transition-colors mb-2 " +
+          "flex items-center gap-3 px-3 py-2.5 text-[13px] font-medium transition-colors " +
           (collapsed ? "justify-center px-0" : "")
         }
         style={{
@@ -288,8 +279,17 @@ function FqNav({ collapsed, pathname }: { collapsed: boolean; pathname: string }
         {!collapsed && <span>Físico Químico</span>}
       </Link>
 
+      <NavLink
+        href="/dashboard"
+        active={false}
+        collapsed={collapsed}
+        icon={<LayoutDashboard size={17} className="shrink-0" />}
+      >
+        Portal QMS
+      </NavLink>
+
       {!collapsed && (
-        <div className="px-3 py-2 mb-1">
+        <div className="px-3 py-2 mb-1 mt-1">
           <p className="text-[11px] font-medium uppercase tracking-[0.08em]" style={{ color: "var(--md-on-surface-variant)" }}>
             Área de análisis
           </p>
@@ -310,17 +310,6 @@ function FqNav({ collapsed, pathname }: { collapsed: boolean; pathname: string }
           </NavLink>
         );
       })}
-
-      <div className="pt-2">
-        <NavLink
-          href="/dashboard"
-          active={false}
-          collapsed={collapsed}
-          icon={<LayoutDashboard size={17} className="shrink-0" />}
-        >
-          Portal QMS
-        </NavLink>
-      </div>
     </>
   );
 }
