@@ -142,6 +142,16 @@ export default function DashboardPage() {
     };
   }, []);
 
+  // Si viene de /dashboard#modulos, hace scroll a la grilla de módulos
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (window.location.hash !== "#modulos") return;
+    const el = document.getElementById("modulos");
+    if (el) {
+      requestAnimationFrame(() => el.scrollIntoView({ behavior: "smooth", block: "start" }));
+    }
+  }, []);
+
   const activityData = useMemo(
     () => buildActivitySeries(microCount, fqCount, guiasCount, vidaUtilCount),
     [microCount, fqCount, guiasCount, vidaUtilCount]
@@ -296,7 +306,7 @@ export default function DashboardPage() {
             </div>
           </section>
 
-          <section>
+          <section id="modulos" className="scroll-mt-6">
             <div className="flex items-center justify-between gap-3 mb-4">
               <h2
                 className="text-[12px] font-medium uppercase tracking-[0.08em]"
