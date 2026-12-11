@@ -1,4 +1,4 @@
-/** Datos de ejemplo inspirados en el Excel de Torta estándar (laboratorio RomEx). */
+/** Datos de ejemplo tomados del Excel real (Torta estándar 2026). Multi-día por parrilla. */
 
 import type { MicroRow } from "@/lib/micro-types";
 import { makeId } from "@/lib/micro-types";
@@ -24,66 +24,60 @@ function row(
   };
 }
 
-/** Dos lotes con parrillas, como en la captura del Excel. */
+const pathogens = {
+  cTotales: lt(),
+  eColi: lt(),
+  enterobacterias: lt(),
+  levaduras: lt(),
+  sAureus: lt(),
+};
+
+/**
+ * Ejemplos reales del Excel:
+ * - 3260109: N-1..N-3 el 10/01 (turno II), N-4..N-8 el 12/01 (turno I) → multi-día
+ * - 7260112: N-1..N-2 un día, N-3..N-5 otro, N-6..N-8 otro
+ * - 23251229: N-1 y N-8 vacías (incompleto)
+ */
 export function seedTortaEstandar(): MicroRow[] {
-  const base = {
+  const liberado = {
     analista: "ZORKA",
     liberado: true,
     liberadoPor: "NEREYDA",
-    fechaLiberacion: "2026-11-02",
-    cTotales: lt(),
-    eColi: lt(),
-    enterobacterias: lt(),
-    levaduras: lt(),
-    sAureus: lt(),
+    ...pathogens,
   };
 
-  const lote1 = "203261014";
-  const lote2 = "204261014";
+  const loteA = "3260109";
+  const a: MicroRow[] = [
+    row({ ...liberado, fechaAnalisis: "2026-01-10", fechaProduccion: "2026-01-09", turno: "II", parrilla: "N-1", lote: loteA, rtaw: num(300), mohos: num(0), fechaLiberacion: "2026-01-15" }),
+    row({ ...liberado, fechaAnalisis: "2026-01-10", fechaProduccion: "2026-01-09", turno: "II", parrilla: "N-2", lote: loteA, rtaw: num(300), mohos: num(0), fechaLiberacion: "2026-01-15" }),
+    row({ ...liberado, fechaAnalisis: "2026-01-10", fechaProduccion: "2026-01-09", turno: "II", parrilla: "N-3", lote: loteA, rtaw: num(300), mohos: num(0), fechaLiberacion: "2026-01-15" }),
+    row({ ...liberado, fechaAnalisis: "2026-01-12", fechaProduccion: "2026-01-10", turno: "I", parrilla: "N-4", lote: loteA, rtaw: num(1900), mohos: num(10), fechaLiberacion: "2026-01-17" }),
+    row({ ...liberado, fechaAnalisis: "2026-01-12", fechaProduccion: "2026-01-10", turno: "I", parrilla: "N-5", lote: loteA, rtaw: num(1900), mohos: num(10), fechaLiberacion: "2026-01-17" }),
+    row({ ...liberado, fechaAnalisis: "2026-01-12", fechaProduccion: "2026-01-10", turno: "I", parrilla: "N-6", lote: loteA, rtaw: num(1900), mohos: num(10), fechaLiberacion: "2026-01-17" }),
+    row({ ...liberado, fechaAnalisis: "2026-01-12", fechaProduccion: "2026-01-10", turno: "I", parrilla: "N-7", lote: loteA, rtaw: num(1900), mohos: num(10), fechaLiberacion: "2026-01-17" }),
+    row({ ...liberado, fechaAnalisis: "2026-01-12", fechaProduccion: "2026-01-10", turno: "I", parrilla: "N-8", lote: loteA, rtaw: num(1900), mohos: num(10), fechaLiberacion: "2026-01-17" }),
+  ];
 
-  const a: MicroRow[] = ["N-1", "N-2", "N-3", "N-4", "N-5", "N-6", "N-7"].map((parrilla, i) =>
-    row({
-      ...base,
-      fechaAnalisis: "2026-10-29",
-      fechaProduccion: "2026-10-28",
-      turno: i < 3 ? "I" : "II",
-      parrilla,
-      lote: lote1,
-      rtaw: num(4700),
-      mohos: num(0),
-    })
-  );
-
+  const loteB = "7260112";
   const b: MicroRow[] = [
-    { p: "N-1", rtaw: 800, mohos: 20, t: "II" as const, fa: "2026-10-15", fp: "2026-10-14" },
-    { p: "N-2", rtaw: 800, mohos: 20, t: "II" as const, fa: "2026-10-15", fp: "2026-10-14" },
-    { p: "N-3", rtaw: 800, mohos: 20, t: "II" as const, fa: "2026-10-15", fp: "2026-10-14" },
-    { p: "N-4", rtaw: 800, mohos: 20, t: "II" as const, fa: "2026-10-15", fp: "2026-10-14" },
-    { p: "N-5", rtaw: 800, mohos: 20, t: "II" as const, fa: "2026-10-15", fp: "2026-10-14" },
-    { p: "N-6", rtaw: 500, mohos: 10, t: "I" as const, fa: "2026-10-16", fp: "2026-10-15" },
-    { p: "N-7", rtaw: 500, mohos: 10, t: "I" as const, fa: "2026-10-16", fp: "2026-10-15" },
-  ].map((x) =>
-    row({
-      ...base,
-      fechaAnalisis: x.fa,
-      fechaProduccion: x.fp,
-      turno: x.t,
-      parrilla: x.p,
-      lote: lote2,
-      rtaw: num(x.rtaw),
-      mohos: num(x.mohos),
-      fechaLiberacion: "2026-10-20",
-    })
-  );
+    row({ ...liberado, fechaAnalisis: "2026-01-13", fechaProduccion: "2026-01-12", turno: "II", parrilla: "N-1", lote: loteB, rtaw: num(200), mohos: num(10), fechaLiberacion: "2026-01-18" }),
+    row({ ...liberado, fechaAnalisis: "2026-01-13", fechaProduccion: "2026-01-12", turno: "II", parrilla: "N-2", lote: loteB, rtaw: num(200), mohos: num(10), fechaLiberacion: "2026-01-18" }),
+    row({ ...liberado, fechaAnalisis: "2026-01-16", fechaProduccion: "2026-01-15", turno: "II", parrilla: "N-3", lote: loteB, rtaw: num(4300), mohos: num(0), fechaLiberacion: "2026-01-21" }),
+    row({ ...liberado, fechaAnalisis: "2026-01-16", fechaProduccion: "2026-01-15", turno: "II", parrilla: "N-4", lote: loteB, rtaw: num(4300), mohos: num(0), fechaLiberacion: "2026-01-21" }),
+    row({ ...liberado, fechaAnalisis: "2026-01-16", fechaProduccion: "2026-01-15", turno: "II", parrilla: "N-5", lote: loteB, rtaw: num(4300), mohos: num(0), fechaLiberacion: "2026-01-21" }),
+    row({ ...liberado, fechaAnalisis: "2026-01-19", fechaProduccion: "2026-01-17", turno: "II", parrilla: "N-6", lote: loteB, rtaw: num(100), mohos: num(0), fechaLiberacion: "2026-01-24" }),
+    row({ ...liberado, fechaAnalisis: "2026-01-19", fechaProduccion: "2026-01-17", turno: "II", parrilla: "N-7", lote: loteB, rtaw: num(100), mohos: num(0), fechaLiberacion: "2026-01-24" }),
+    row({ ...liberado, fechaAnalisis: "2026-01-19", fechaProduccion: "2026-01-17", turno: "II", parrilla: "N-8", lote: loteB, rtaw: num(100), mohos: num(0), fechaLiberacion: "2026-01-24" }),
+  ];
 
-  // fila N-1 del primer bloque a veces vacía en Excel; incluimos una pendiente de ejemplo
-  a.push(
+  const loteC = "23251229";
+  const c: MicroRow[] = [
     row({
       fechaAnalisis: "",
       fechaProduccion: "",
       turno: "",
-      parrilla: "N-8",
-      lote: lote1,
+      parrilla: "N-1",
+      lote: loteC,
       rtaw: empty(),
       mohos: empty(),
       cTotales: empty(),
@@ -95,15 +89,45 @@ export function seedTortaEstandar(): MicroRow[] {
       liberado: false,
       liberadoPor: "",
       fechaLiberacion: "",
-    })
-  );
+    }),
+    ...["N-2", "N-3", "N-4", "N-5", "N-6", "N-7"].map((p) =>
+      row({
+        ...liberado,
+        fechaAnalisis: "2026-01-02",
+        fechaProduccion: "2025-12-30",
+        turno: "II",
+        parrilla: p,
+        lote: loteC,
+        rtaw: num(0),
+        mohos: num(0),
+        fechaLiberacion: "2026-01-07",
+      })
+    ),
+    row({
+      fechaAnalisis: "",
+      fechaProduccion: "",
+      turno: "",
+      parrilla: "N-8",
+      lote: loteC,
+      rtaw: empty(),
+      mohos: empty(),
+      cTotales: empty(),
+      eColi: empty(),
+      enterobacterias: empty(),
+      levaduras: empty(),
+      sAureus: empty(),
+      analista: "",
+      liberado: false,
+      liberadoPor: "",
+      fechaLiberacion: "",
+    }),
+  ];
 
-  return [...a, ...b];
+  return [...a, ...b, ...c];
 }
 
 export function seedForSlug(slug: string): MicroRow[] | null {
   if (slug === "torta-estandar") return seedTortaEstandar();
-  // mismo patrón de demo para otros lote-parrilla (datos genéricos)
   if (
     slug === "torta-alcalina" ||
     slug === "cocoa" ||
@@ -113,7 +137,7 @@ export function seedForSlug(slug: string): MicroRow[] | null {
     return seedTortaEstandar().map((r) => ({
       ...r,
       id: makeId(),
-      lote: r.lote.startsWith("20") ? `DEMO-${r.lote}` : r.lote,
+      lote: r.lote.startsWith("DEMO") ? r.lote : `DEMO-${r.lote}`,
     }));
   }
   if (slug === "prensa") {
