@@ -9,14 +9,10 @@ import {
   Plus,
   Search,
   Trash2,
-  CheckCircle2,
-  XCircle,
-  Save,
   Microscope,
   BarChart3,
   Pencil,
   X,
-  Clock,
 } from "lucide-react";
 import { safeGetJSON, safeSetJSON } from "@/lib/safe-storage";
 import { getMicroModule } from "@/lib/micro-modules";
@@ -32,6 +28,7 @@ import { seedForSlug } from "@/lib/micro-seed";
 import PrensaRegistros from "@/components/PrensaRegistros";
 import TrozadaLimaRegistros from "@/components/TrozadaLimaRegistros";
 import ControlTemperatura from "@/components/ControlTemperatura";
+import LicorRegistros from "@/components/LicorRegistros";
 
 type Vista = "lista" | "editar";
 type LoteStatus = "Pendiente" | "En proceso" | "Liberado parcial" | "Liberado";
@@ -89,14 +86,14 @@ function rowHasData(r: MicroRow): boolean {
   );
 }
 
-function computeStatus(items: MicroRow[], expected: number): LoteStatus {
+function computeStatus(items: MicroRow[], expectedCount: number): LoteStatus {
   const withData = items.filter(rowHasData);
   if (withData.length === 0) return "Pendiente";
-  const allFilled = withData.length >= expected && expected > 0;
+  const allFilled = withData.length >= expectedCount && expectedCount > 0;
   const allLib = withData.every((r) => r.liberado);
   if (allFilled && allLib) return "Liberado";
   if (withData.some((r) => r.liberado) && !allLib) return "Liberado parcial";
-  if (allLib && withData.length < expected) return "Liberado parcial";
+  if (allLib && withData.length < expectedCount) return "Liberado parcial";
   return "En proceso";
 }
 
@@ -113,53 +110,13 @@ function statusStyle(s: LoteStatus): { bg: string; fg: string; label: string } {
   }
 }
 
-function buildAnalysis(items: MicroRow[], expected: number): string {
+function buildAnalysis(items: MicroRow[]): string {
   const withData = items.filter(rowHasData);
   if (!withData.length) return "Sin resultados.";
   const fechas = [...new Set(withData.map((r) => r.fechaAnalisis).filter(Boolean))].sort();
-  const parts: string[] = [];
-  if (fechas.length > 1) parts.push(`Análisis en ${fechas.length} días.`);
-  else if (fechas.length === 1) parts.push(`Fecha de análisis: ${fmtDate(fechas[0])}.`);
-  return parts.join(" ");
-}
-
-interface FormRow {
-  parrilla: string;
-  fechaAnalisis: string;
-  fechaProduccion: string;
-  turno: Turno;
-  rtaw: string;
-  mohos: string;
-  cTotales: string;
-  eColi: string;
-  enterobacterias: string;
-  levaduras: string;
-  sAureus: string;
-  analista: string;
-  liberado: boolean;
-  liberadoPor: string;
-  fechaLiberacion: string;
-}
-
-function emptyFormRows(parrillas: string[]): FormRow[] {
-  const today = new Date().toISOString().slice(0, 10);
-  return parrillas.map((p) => ({
-    parrilla: p,
-    fechaAnalisis: today,
-    fechaProduccion: "",
-    turno: "I",
-    rtaw: "",
-    mohos: "",
-    cTotales: "<10",
-    eColi: "<10",
-    enterobacterias: "<10",
-    levaduras: "<10",
-    sAureus: "<10",
-    analista: "ZORKA",
-    liberado: false,
-    liberadoPor: "",
-    fechaLiberacion: "",
-  }));
+  if (fechas.length > 1) return `Análisis en ${fechas.length} días.`;
+  if (fechas.length === 1) return `Fecha de análisis: ${fmtDate(fechas[0])}.`;
+  return "";
 }
 
 export default function MicroRegistroSlugPage() {
@@ -175,18 +132,22 @@ export default function MicroRegistroSlugPage() {
   const [chartLote, setChartLote] = useState<string | null>(null);
   const [editLote, setEditLote] = useState("");
   const [fLote, setFLote] = useState("");
-  const [fObs, setFObs] = useState("");
-  const [fRows, setFRows] = useState<FormRow[]>([]);
-  const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
 
   const storageKey = mod?.storageKey ?? "";
-  const expected = mod?.parrillasDefault?.length ?? 8;
+  const expectedCount = mod?.parrillasDefault?.length ?? 8;
   const hasChart = (mod?.chartSeries?.length ?? 0) > 0;
-  const unitLabel = "Parrilla";
 
   useEffect(() => {
-    if (!storageKey || mod?.kind === "prensa" || mod?.slug === "torta-trozada-lima" || mod?.kind === "temperatura") return;
+    if (
+      !storageKey ||
+      mod?.kind === "prensa" ||
+      mod?.slug === "torta-trozada-lima" ||
+      mod?.kind === "temperatura" ||
+      mod?.slug === "licor"
+    ) {
+      return;
+    }
     let data = loadRows(storageKey);
     if (data.length === 0) {
       const seed = seedForSlug(slug);
@@ -228,13 +189,13 @@ export default function MicroRegistroSlugPage() {
       const sorted = [...items].sort((a, b) => a.parrilla.localeCompare(b.parrilla, undefined, { numeric: true }));
       const withData = sorted.filter(rowHasData);
       const fechas = sorted.map((x) => x.fechaAnalisis).filter(Boolean).sort();
-      const status = computeStatus(sorted, expected);
+      const status = computeStatus(sorted, expectedCount);
       const multiDay = new Set(withData.map((r) => r.fechaAnalisis).filter(Boolean)).size > 1;
-      return { lote, items: sorted, withData: withData.length, liberados: sorted.filter((x) => x.liberado).length, fecha: fechas[fechas.length - 1] || "", status, multiDay };
+      return { lote, items: sorted, fecha: fechas[fechas.length - 1] || "", status, multiDay };
     });
     list.sort((a, b) => b.fecha.localeCompare(a.fecha) || b.lote.localeCompare(a.lote));
     return list;
-  }, [rows, expected]);
+  }, [rows, expectedCount]);
 
   const filtered = useMemo(() => {
     const t = q.trim().toLowerCase();
@@ -245,8 +206,6 @@ export default function MicroRegistroSlugPage() {
   const openNew = () => {
     setEditLote("");
     setFLote("");
-    setFObs("");
-    setFRows(emptyFormRows(mod?.parrillasDefault ?? ["N-1", "N-2", "N-3", "N-4", "N-5", "N-6", "N-7", "N-8"]));
     setSaveError("");
     setVista("editar");
   };
@@ -258,12 +217,13 @@ export default function MicroRegistroSlugPage() {
   };
 
   const handleSave = () => {
-    if (!fLote.trim()) { setSaveError("Indique el lote."); return; }
-    setSaving(true);
+    if (!fLote.trim()) {
+      setSaveError("Indique el lote.");
+      return;
+    }
     setSaveError("");
     showToast("Guardado");
     setVista("lista");
-    setSaving(false);
   };
 
   const deleteLote = (lote: string) => {
@@ -302,6 +262,14 @@ export default function MicroRegistroSlugPage() {
     return (
       <DashboardShell>
         <ControlTemperatura />
+      </DashboardShell>
+    );
+  }
+
+  if (mod.slug === "licor") {
+    return (
+      <DashboardShell>
+        <LicorRegistros />
       </DashboardShell>
     );
   }
@@ -401,9 +369,17 @@ export default function MicroRegistroSlugPage() {
                         </div>
                       </div>
                       <div className="flex flex-col gap-1.5 shrink-0 pt-8">
-                        {hasChart && <button type="button" onClick={() => setChartLote(L.lote)} className="w-10 h-10 rounded-xl border flex items-center justify-center" style={{ background: "var(--md-surface-container-lowest)" }}><BarChart3 size={18} /></button>}
-                        <button type="button" onClick={() => openEdit(L.lote)} className="w-10 h-10 rounded-xl border flex items-center justify-center" style={{ background: "var(--md-surface-container-lowest)" }}><Pencil size={16} /></button>
-                        <button type="button" onClick={() => deleteLote(L.lote)} className="w-10 h-10 rounded-xl border flex items-center justify-center" style={{ background: "var(--md-surface-container-lowest)" }}><Trash2 size={15} style={{ color: "var(--md-error)" }} /></button>
+                        {hasChart && (
+                          <button type="button" onClick={() => setChartLote(L.lote)} className="w-10 h-10 rounded-xl border flex items-center justify-center" style={{ background: "var(--md-surface-container-lowest)" }}>
+                            <BarChart3 size={18} />
+                          </button>
+                        )}
+                        <button type="button" onClick={() => openEdit(L.lote)} className="w-10 h-10 rounded-xl border flex items-center justify-center" style={{ background: "var(--md-surface-container-lowest)" }}>
+                          <Pencil size={16} />
+                        </button>
+                        <button type="button" onClick={() => deleteLote(L.lote)} className="w-10 h-10 rounded-xl border flex items-center justify-center" style={{ background: "var(--md-surface-container-lowest)" }}>
+                          <Trash2 size={15} style={{ color: "var(--md-error)" }} />
+                        </button>
                       </div>
                     </div>
                   );
@@ -414,7 +390,10 @@ export default function MicroRegistroSlugPage() {
           {vista === "editar" && (
             <div className="rounded-2xl border p-4" style={{ background: "var(--md-surface-container-lowest)" }}>
               <h2 className="font-semibold mb-3">{editLote ? `Editar ${editLote}` : "Nuevo lote"}</h2>
-              <label className="block mb-3"><span className="text-[12px]">Lote</span><input value={fLote} onChange={(e) => setFLote(e.target.value)} className="mt-1 w-full max-w-sm h-10 px-3 rounded-xl border" /></label>
+              <label className="block mb-3">
+                <span className="text-[12px]">Lote</span>
+                <input value={fLote} onChange={(e) => setFLote(e.target.value)} className="mt-1 w-full max-w-sm h-10 px-3 rounded-xl border" />
+              </label>
               {saveError && <p className="text-[13px] mb-2" style={{ color: "var(--md-error)" }}>{saveError}</p>}
               <div className="flex gap-2">
                 <button type="button" onClick={handleSave} className="h-10 px-5 rounded-full text-[13px] font-medium" style={{ background: "var(--md-primary)", color: "var(--md-on-primary)" }}>Guardar</button>
@@ -426,13 +405,18 @@ export default function MicroRegistroSlugPage() {
         {chartLote && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45" onClick={() => setChartLote(null)}>
             <div className="w-full max-w-2xl rounded-2xl border p-4" style={{ background: "var(--md-surface-container-lowest)" }} onClick={(e) => e.stopPropagation()}>
-              <div className="flex justify-between mb-3"><h3 className="font-semibold">Lote {chartLote}</h3><button type="button" onClick={() => setChartLote(null)}><X size={18} /></button></div>
-              <MicroLoteChart lote={chartLote} rows={chartItems} height={240} />
-              <p className="text-[13px] mt-3">{buildAnalysis(rows.filter((r) => r.lote === chartLote), expected)}</p>
+              <div className="flex justify-between mb-3">
+                <h3 className="font-semibold">Lote {chartLote}</h3>
+                <button type="button" onClick={() => setChartLote(null)}><X size={18} /></button>
+              </div>
+              <MicroLoteChart lote={chartLote} rows={chartItems} height={240} showTypeSelector />
+              <p className="text-[13px] mt-3">{buildAnalysis(rows.filter((r) => r.lote === chartLote))}</p>
             </div>
           </div>
         )}
-        {toast && <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full text-[13px] font-medium" style={{ background: "var(--md-on-surface)", color: "var(--md-surface)" }}>{toast}</div>}
+        {toast && (
+          <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full text-[13px] font-medium" style={{ background: "var(--md-on-surface)", color: "var(--md-surface)" }}>{toast}</div>
+        )}
       </div>
     </DashboardShell>
   );
