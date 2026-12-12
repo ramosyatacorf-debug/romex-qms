@@ -1,17 +1,18 @@
-/** Tipos compartidos — registros microbiológicos (lotes / parrillas / prensa) */
+/** Tipos compartidos — registros microbiológicos */
 
 export type AssayKind = "number" | "lt" | "npc" | "empty";
 
 export interface AssayValue {
   kind: AssayKind;
-  /** valor numérico cuando kind === "number"; para "lt" puede ser el umbral (ej. 10) */
   value?: number;
 }
 
 export type Turno = "I" | "II" | "I-II" | "III" | "";
 
-/** Tipo de producto prensa (leyenda del Excel) */
 export type PrensaTipo = "standar" | "organico" | "alcalino" | "";
+
+/** Dilución de torta trozada / recuperaciones */
+export type DilucionNivel = "SEGUNDA" | "TERCERA" | "PRIMERA" | "CUARTA" | "QUINTA" | "SEXTA" | "";
 
 export interface MicroRow {
   id: string;
@@ -33,7 +34,7 @@ export interface MicroRow {
   fechaLiberacion: string;
   observaciones: string;
   createdAt: string;
-  /** Campos específicos de Prensa (Excel PRENSA 2026) */
+  /** Prensa */
   codigoBigBag?: string;
   numBigBag?: string;
   numPrensa?: string;
@@ -42,6 +43,9 @@ export interface MicroRow {
   bar?: string;
   origen?: string;
   tipoPrensa?: PrensaTipo;
+  /** Torta trozada Lima / diluciones */
+  codigoMuestra?: string;
+  dilucion?: DilucionNivel;
 }
 
 export function emptyAssay(): AssayValue {
@@ -69,7 +73,6 @@ export function assayToDisplay(a: AssayValue | undefined): string {
   return String(a.value);
 }
 
-/** Valor numérico para gráficos: lt → 0, npc/empty → null */
 export function assayToChart(a: AssayValue | undefined): number | null {
   if (!a || a.kind === "empty" || a.kind === "npc") return null;
   if (a.kind === "lt") return 0;
