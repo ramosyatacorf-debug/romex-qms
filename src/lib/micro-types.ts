@@ -11,7 +11,6 @@ export type Turno = "I" | "II" | "I-II" | "III" | "";
 
 export type PrensaTipo = "standar" | "organico" | "alcalino" | "";
 
-/** Dilución de torta trozada / recuperaciones */
 export type DilucionNivel = "SEGUNDA" | "TERCERA" | "PRIMERA" | "CUARTA" | "QUINTA" | "SEXTA" | "";
 
 export interface MicroRow {
@@ -46,6 +45,15 @@ export interface MicroRow {
   /** Torta trozada Lima / diluciones */
   codigoMuestra?: string;
   dilucion?: DilucionNivel;
+  /** Control de temperatura */
+  codigoTanque?: string;
+  hora?: string;
+  numTanque?: string;
+  tempTanque?: number | null;
+  tempTermometro?: number | null;
+  diferencia?: number | null;
+  origenGrano?: string;
+  responsable?: string;
 }
 
 export function emptyAssay(): AssayValue {
