@@ -29,6 +29,7 @@ import {
 } from "@/lib/micro-types";
 import MicroLoteChart from "@/components/MicroLoteChart";
 import { seedForSlug } from "@/lib/micro-seed";
+import PrensaRegistros from "@/components/PrensaRegistros";
 
 type Vista = "lista" | "editar";
 type LoteStatus = "Pendiente" | "En proceso" | "Liberado parcial" | "Liberado";
@@ -50,7 +51,7 @@ function loadRows(key: string): MicroRow[] {
       id: String(r.id || makeId()),
       fechaAnalisis: String(r.fechaAnalisis || ""),
       fechaProduccion: String(r.fechaProduccion || ""),
-      turno: (r.turno === "I" || r.turno === "II" || r.turno === "I-II" ? r.turno : "") as Turno,
+      turno: (r.turno === "I" || r.turno === "II" || r.turno === "I-II" || r.turno === "III" ? r.turno : "") as Turno,
       parrilla: String(r.parrilla || ""),
       lote: String(r.lote || ""),
       rtaw: av(r.rtaw),
@@ -112,42 +113,25 @@ function statusStyle(s: LoteStatus): { bg: string; fg: string; label: string } {
 
 function buildAnalysis(items: MicroRow[], expected: number): string {
   const withData = items.filter(rowHasData);
-  if (!withData.length) {
-    return "Sin resultados. Puede cargar parrillas en distintos días; no es obligatorio completar el lote de una sola vez.";
-  }
+  if (!withData.length) return "Sin resultados.";
   const fechas = [...new Set(withData.map((r) => r.fechaAnalisis).filter(Boolean))].sort();
   const parts: string[] = [];
-  if (fechas.length > 1) {
-    parts.push(`Análisis en ${fechas.length} días (${fechas.map(fmtDate).join(", ")}): el lote se completó de forma gradual.`);
-  } else if (fechas.length === 1) {
-    parts.push(`Fecha de análisis: ${fmtDate(fechas[0])}.`);
-  }
+  if (fechas.length > 1) parts.push(`Análisis en ${fechas.length} días (${fechas.map(fmtDate).join(", ")}).`);
+  else if (fechas.length === 1) parts.push(`Fecha de análisis: ${fmtDate(fechas[0])}.`);
   const rtaw = withData.map((r) => (r.rtaw.kind === "number" ? r.rtaw.value : r.rtaw.kind === "lt" ? 0 : null)).filter((v): v is number => v != null);
   const mohos = withData.map((r) => (r.mohos.kind === "number" ? r.mohos.value : r.mohos.kind === "lt" ? 0 : null)).filter((v): v is number => v != null);
   if (rtaw.length) {
     const min = Math.min(...rtaw);
     const max = Math.max(...rtaw);
-    parts.push(`RTAW: ${min === max ? min : `${min}–${max}`} UFC/g (${rtaw.length} parrillas).`);
+    parts.push(`RTAW: ${min === max ? min : `${min}–${max}`} UFC/g.`);
   }
   if (mohos.length) {
     const min = Math.min(...mohos);
     const max = Math.max(...mohos);
     parts.push(`Mohos: ${min === max ? min : `${min}–${max}`} UFC/g.`);
   }
-  const keys = ["cTotales", "eColi", "enterobacterias", "levaduras", "sAureus"] as const;
-  let ok = true;
-  for (const r of withData) {
-    for (const k of keys) {
-      const a = r[k];
-      if (a.kind === "number" && (a.value ?? 0) >= 10) ok = false;
-      if (a.kind === "npc") ok = false;
-    }
-  }
-  parts.push(ok ? "Patógenos dentro de límite (<10)." : "Revisar valores de patógenos ≥10 o NPC.");
   const pend = Math.max(0, expected - withData.length);
-  if (pend > 0) parts.push(`Pendientes: ${pend} parrilla${pend === 1 ? "" : "s"} sin dato.`);
-  else if (withData.every((r) => r.liberado)) parts.push("Lote completo y liberado.");
-  else parts.push("Todas las parrillas tienen dato; faltan liberaciones.");
+  if (pend > 0) parts.push(`Pendientes: ${pend} parrilla(s).`);
   return parts.join(" ");
 }
 
@@ -214,7 +198,7 @@ export default function MicroRegistroSlugPage() {
   const unitLabel = mod?.kind === "prensa" ? "Big bag" : "Parrilla";
 
   useEffect(() => {
-    if (!storageKey) return;
+    if (!storageKey || mod?.kind === "prensa") return;
     let data = loadRows(storageKey);
     if (data.length === 0) {
       const seed = seedForSlug(slug);
@@ -225,7 +209,7 @@ export default function MicroRegistroSlugPage() {
     }
     setRows(data);
     setReady(true);
-  }, [storageKey, slug]);
+  }, [storageKey, slug, mod?.kind]);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -320,7 +304,7 @@ export default function MicroRegistroSlugPage() {
     const existing = new Map(rows.filter((r) => r.lote === (editLote || fLote.trim())).map((r) => [r.parrilla, r]));
     const newRows: MicroRow[] = fRows.map((fr) => {
       const prev = existing.get(fr.parrilla);
-      const hasAny = !!fr.rtaw.trim() || !!fr.mohos.trim() || !!fr.fechaAnalisis.trim() || (fr.cTotales.trim() && fr.cTotales.trim() !== "<10");
+      const hasAny = !!fr.rtaw.trim() || !!fr.mohos.trim() || !!fr.fechaAnalisis.trim();
       if (!hasAny && !prev) {
         return { id: makeId(), fechaAnalisis: "", fechaProduccion: "", turno: "" as Turno, parrilla: fr.parrilla, lote: fLote.trim(), rtaw: emptyAssay(), mohos: emptyAssay(), cTotales: emptyAssay(), eColi: emptyAssay(), enterobacterias: emptyAssay(), levaduras: emptyAssay(), sAureus: emptyAssay(), analista: "", liberado: false, liberadoPor: "", fechaLiberacion: "", observaciones: fObs, createdAt: now };
       }
@@ -374,6 +358,14 @@ export default function MicroRegistroSlugPage() {
     );
   }
 
+  if (mod.kind === "prensa") {
+    return (
+      <DashboardShell>
+        <PrensaRegistros />
+      </DashboardShell>
+    );
+  }
+
   if (!ready) {
     return (
       <DashboardShell>
@@ -409,14 +401,13 @@ export default function MicroRegistroSlugPage() {
               <div className="flex flex-wrap items-center gap-3 mb-4">
                 <div className="relative flex-1 min-w-[200px] max-w-md">
                   <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: "var(--md-on-surface-variant)" }} />
-                  <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar lote, parrilla, analista…" className="w-full h-10 pl-9 pr-3 rounded-xl border text-[14px] outline-none focus:ring-2 focus:ring-[var(--md-primary)]/20" style={{ background: "var(--md-surface-container-lowest)", borderColor: "color-mix(in srgb, var(--md-outline-variant) 55%, transparent)", color: "var(--md-on-surface)" }} />
+                  <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar lote, parrilla, analista…" className="w-full h-10 pl-9 pr-3 rounded-xl border text-[14px] outline-none" style={{ background: "var(--md-surface-container-lowest)", borderColor: "color-mix(in srgb, var(--md-outline-variant) 55%, transparent)", color: "var(--md-on-surface)" }} />
                 </div>
                 <p className="text-[12px] flex items-center gap-1" style={{ color: "var(--md-on-surface-variant)" }}><Clock size={13} /> Un lote puede completarse en varios días</p>
               </div>
 
               {filtered.length === 0 ? (
                 <div className="rounded-2xl border p-10 text-center" style={{ background: "var(--md-surface-container-lowest)", borderColor: "color-mix(in srgb, var(--md-outline-variant) 55%, transparent)", boxShadow: "var(--md-elevation-1)" }}>
-                  <Microscope size={32} className="mx-auto mb-3" style={{ color: "var(--md-outline-variant)" }} />
                   <p className="text-[15px] font-medium" style={{ color: "var(--md-on-surface)" }}>{q ? "Sin resultados" : "Sin lotes registrados"}</p>
                   {!q && (
                     <button type="button" onClick={openNew} className="mt-4 inline-flex items-center gap-1.5 h-9 px-4 rounded-full text-[13px] font-medium" style={{ background: "var(--md-primary)", color: "var(--md-on-primary)" }}>
@@ -445,10 +436,10 @@ export default function MicroRegistroSlugPage() {
                             <table className="w-full text-[11.5px] border-collapse">
                               <thead>
                                 <tr style={{ background: "var(--md-surface-container)", color: "var(--md-on-surface-variant)" }}>
-                                  <th className="border border-slate-200/80 px-1.5 py-1.5 text-left font-semibold whitespace-nowrap">FECHA<br />ANÁLISIS</th>
-                                  <th className="border border-slate-200/80 px-1.5 py-1.5 text-left font-semibold whitespace-nowrap">FECHA<br />PRODUCCIÓN</th>
+                                  <th className="border border-slate-200/80 px-1.5 py-1.5 text-left font-semibold">FECHA ANÁLISIS</th>
+                                  <th className="border border-slate-200/80 px-1.5 py-1.5 text-left font-semibold">FECHA PRODUCCIÓN</th>
                                   <th className="border border-slate-200/80 px-1 py-1.5 text-center font-semibold">TURNO</th>
-                                  <th className="border border-slate-200/80 px-1.5 py-1.5 text-center font-semibold whitespace-nowrap">#<br />{unitLabel.toUpperCase()}</th>
+                                  <th className="border border-slate-200/80 px-1.5 py-1.5 text-center font-semibold"># {unitLabel.toUpperCase()}</th>
                                   <th className="border border-slate-200/80 px-1.5 py-1.5 text-right font-semibold">RTAW</th>
                                   <th className="border border-slate-200/80 px-1.5 py-1.5 text-right font-semibold">MOHOS</th>
                                   <th className="border border-slate-200/80 px-1.5 py-1.5 text-right font-semibold">C.TOT</th>
@@ -459,7 +450,7 @@ export default function MicroRegistroSlugPage() {
                                   <th className="border border-slate-200/80 px-1.5 py-1.5 text-left font-semibold">ANALISTA</th>
                                   <th className="border border-slate-200/80 px-1.5 py-1.5 text-left font-semibold">LIBERADO</th>
                                   <th className="border border-slate-200/80 px-1.5 py-1.5 text-left font-semibold">LIB. POR</th>
-                                  <th className="border border-slate-200/80 px-1.5 py-1.5 text-left font-semibold whitespace-nowrap">F. LIBERAC.</th>
+                                  <th className="border border-slate-200/80 px-1.5 py-1.5 text-left font-semibold">F. LIBERAC.</th>
                                 </tr>
                               </thead>
                               <tbody>
@@ -479,13 +470,7 @@ export default function MicroRegistroSlugPage() {
                                       <td className="border border-slate-200/80 px-1.5 py-1 text-right tabular-nums">{assayToDisplay(r.levaduras)}</td>
                                       <td className="border border-slate-200/80 px-1.5 py-1 text-right tabular-nums">{assayToDisplay(r.sAureus)}</td>
                                       <td className="border border-slate-200/80 px-1.5 py-1">{r.analista || "—"}</td>
-                                      <td className="border border-slate-200/80 px-1.5 py-1">
-                                        {empty ? "—" : r.liberado ? (
-                                          <span className="inline-flex items-center gap-0.5 text-emerald-700 font-medium"><CheckCircle2 size={11} /> LIBERADO</span>
-                                        ) : (
-                                          <span className="inline-flex items-center gap-0.5 text-amber-700"><XCircle size={11} /> PEND.</span>
-                                        )}
-                                      </td>
+                                      <td className="border border-slate-200/80 px-1.5 py-1">{empty ? "—" : r.liberado ? (<span className="inline-flex items-center gap-0.5 text-emerald-700 font-medium"><CheckCircle2 size={11} /> LIBERADO</span>) : (<span className="inline-flex items-center gap-0.5 text-amber-700"><XCircle size={11} /> PEND.</span>)}</td>
                                       <td className="border border-slate-200/80 px-1.5 py-1">{r.liberadoPor || "—"}</td>
                                       <td className="border border-slate-200/80 px-1.5 py-1 whitespace-nowrap tabular-nums">{fmtDate(r.fechaLiberacion) || "—"}</td>
                                     </tr>
@@ -497,16 +482,10 @@ export default function MicroRegistroSlugPage() {
                         </div>
                         <div className="flex flex-col gap-1.5 shrink-0 pt-8">
                           {hasChart && (
-                            <button type="button" onClick={() => setChartLote(L.lote)} className="w-10 h-10 rounded-xl border flex items-center justify-center transition-colors hover:bg-[var(--md-primary-container)]" style={{ background: "var(--md-surface-container-lowest)", borderColor: "color-mix(in srgb, var(--md-outline-variant) 60%, transparent)", boxShadow: "var(--md-elevation-1)" }} title="Gráfico y análisis" aria-label="Gráfico">
-                              <BarChart3 size={18} style={{ color: "var(--md-on-surface)" }} />
-                            </button>
+                            <button type="button" onClick={() => setChartLote(L.lote)} className="w-10 h-10 rounded-xl border flex items-center justify-center" style={{ background: "var(--md-surface-container-lowest)", borderColor: "color-mix(in srgb, var(--md-outline-variant) 60%, transparent)", boxShadow: "var(--md-elevation-1)" }} title="Gráfico"><BarChart3 size={18} /></button>
                           )}
-                          <button type="button" onClick={() => openEdit(L.lote)} className="w-10 h-10 rounded-xl border flex items-center justify-center transition-colors hover:bg-[var(--md-primary-container)]" style={{ background: "var(--md-surface-container-lowest)", borderColor: "color-mix(in srgb, var(--md-outline-variant) 60%, transparent)", boxShadow: "var(--md-elevation-1)" }} title="Actualizar / completar" aria-label="Editar">
-                            <Pencil size={16} style={{ color: "var(--md-on-surface)" }} />
-                          </button>
-                          <button type="button" onClick={() => deleteLote(L.lote)} className="w-10 h-10 rounded-xl border flex items-center justify-center transition-colors hover:bg-[var(--md-error-container)]" style={{ background: "var(--md-surface-container-lowest)", borderColor: "color-mix(in srgb, var(--md-outline-variant) 60%, transparent)", boxShadow: "var(--md-elevation-1)" }} title="Eliminar lote" aria-label="Eliminar">
-                            <Trash2 size={15} style={{ color: "var(--md-error)" }} />
-                          </button>
+                          <button type="button" onClick={() => openEdit(L.lote)} className="w-10 h-10 rounded-xl border flex items-center justify-center" style={{ background: "var(--md-surface-container-lowest)", borderColor: "color-mix(in srgb, var(--md-outline-variant) 60%, transparent)", boxShadow: "var(--md-elevation-1)" }} title="Editar"><Pencil size={16} /></button>
+                          <button type="button" onClick={() => deleteLote(L.lote)} className="w-10 h-10 rounded-xl border flex items-center justify-center" style={{ background: "var(--md-surface-container-lowest)", borderColor: "color-mix(in srgb, var(--md-outline-variant) 60%, transparent)", boxShadow: "var(--md-elevation-1)" }} title="Eliminar"><Trash2 size={15} style={{ color: "var(--md-error)" }} /></button>
                         </div>
                       </div>
                     );
@@ -522,52 +501,43 @@ export default function MicroRegistroSlugPage() {
                 <h2 className="text-[16px] font-semibold" style={{ color: "var(--md-on-surface)" }}>{editLote ? `Actualizar lote ${editLote}` : "Nuevo lote"}</h2>
                 <button type="button" onClick={() => setVista("lista")} className="text-[13px]" style={{ color: "var(--md-on-surface-variant)" }}>Cancelar</button>
               </div>
-              <p className="text-[13px] mb-4" style={{ color: "var(--md-on-surface-variant)" }}>Cada {unitLabel.toLowerCase()} tiene su propia fecha de análisis, producción y turno. Puede dejar filas vacías y completarlas otro día.</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4 max-w-xl">
                 <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>Número de lote *</span>
-                  <input value={fLote} onChange={(e) => setFLote(e.target.value)} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ background: "var(--md-surface-container-lowest)", borderColor: "var(--md-outline-variant)", color: "var(--md-on-surface)" }} placeholder="Ej. 3260109" /></label>
-                <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>Observaciones del lote</span>
-                  <input value={fObs} onChange={(e) => setFObs(e.target.value)} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ background: "var(--md-surface-container-lowest)", borderColor: "var(--md-outline-variant)", color: "var(--md-on-surface)" }} /></label>
+                  <input value={fLote} onChange={(e) => setFLote(e.target.value)} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }} /></label>
+                <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>Observaciones</span>
+                  <input value={fObs} onChange={(e) => setFObs(e.target.value)} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }} /></label>
               </div>
               <div className="overflow-x-auto mb-4 rounded-xl border" style={{ borderColor: "color-mix(in srgb, var(--md-outline-variant) 55%, transparent)" }}>
                 <table className="w-full text-[12px]">
                   <thead>
                     <tr style={{ background: "var(--md-surface-container)", color: "var(--md-on-surface-variant)" }}>
-                      <th className="px-2 py-2 text-left font-medium sticky left-0" style={{ background: "var(--md-surface-container)" }}>{unitLabel}</th>
-                      <th className="px-1.5 py-2 text-left font-medium">F. análisis</th>
-                      <th className="px-1.5 py-2 text-left font-medium">F. producción</th>
-                      <th className="px-1.5 py-2 text-left font-medium">Turno</th>
-                      <th className="px-1.5 py-2 text-left font-medium">RTAW</th>
-                      <th className="px-1.5 py-2 text-left font-medium">Mohos</th>
-                      <th className="px-1.5 py-2 text-left font-medium">C.tot</th>
-                      <th className="px-1.5 py-2 text-left font-medium">E.coli</th>
-                      <th className="px-1.5 py-2 text-left font-medium">Entero.</th>
-                      <th className="px-1.5 py-2 text-left font-medium">Levad.</th>
-                      <th className="px-1.5 py-2 text-left font-medium">S.aur.</th>
-                      <th className="px-1.5 py-2 text-left font-medium">Analista</th>
-                      <th className="px-1.5 py-2 text-center font-medium">Lib.</th>
+                      <th className="px-2 py-2 text-left">{unitLabel}</th>
+                      <th className="px-1.5 py-2 text-left">F. análisis</th>
+                      <th className="px-1.5 py-2 text-left">F. producción</th>
+                      <th className="px-1.5 py-2 text-left">Turno</th>
+                      <th className="px-1.5 py-2 text-left">RTAW</th>
+                      <th className="px-1.5 py-2 text-left">Mohos</th>
+                      <th className="px-1.5 py-2 text-left">C.tot</th>
+                      <th className="px-1.5 py-2 text-left">E.coli</th>
+                      <th className="px-1.5 py-2 text-left">Entero.</th>
+                      <th className="px-1.5 py-2 text-left">Levad.</th>
+                      <th className="px-1.5 py-2 text-left">S.aur.</th>
+                      <th className="px-1.5 py-2 text-left">Analista</th>
+                      <th className="px-1.5 py-2 text-center">Lib.</th>
                     </tr>
                   </thead>
                   <tbody>
                     {fRows.map((fr, idx) => (
                       <tr key={fr.parrilla} className="border-t" style={{ borderColor: "color-mix(in srgb, var(--md-outline-variant) 40%, transparent)" }}>
-                        <td className="px-2 py-1 font-semibold sticky left-0" style={{ background: "var(--md-surface-container-lowest)" }}>{fr.parrilla}</td>
-                        <td className="px-1 py-1"><input type="date" value={fr.fechaAnalisis} onChange={(e) => patchForm(idx, { fechaAnalisis: e.target.value })} className="w-[128px] h-8 px-1 rounded-lg border text-[12px]" style={{ borderColor: "var(--md-outline-variant)" }} /></td>
-                        <td className="px-1 py-1"><input type="date" value={fr.fechaProduccion} onChange={(e) => patchForm(idx, { fechaProduccion: e.target.value })} className="w-[128px] h-8 px-1 rounded-lg border text-[12px]" style={{ borderColor: "var(--md-outline-variant)" }} /></td>
-                        <td className="px-1 py-1">
-                          <select value={fr.turno} onChange={(e) => patchForm(idx, { turno: e.target.value as Turno })} className="h-8 px-1 rounded-lg border text-[12px]" style={{ borderColor: "var(--md-outline-variant)" }}>
-                            <option value="I">I</option><option value="II">II</option><option value="I-II">I-II</option>
-                          </select>
-                        </td>
+                        <td className="px-2 py-1 font-semibold">{fr.parrilla}</td>
+                        <td className="px-1 py-1"><input type="date" value={fr.fechaAnalisis} onChange={(e) => patchForm(idx, { fechaAnalisis: e.target.value })} className="w-[128px] h-8 px-1 rounded-lg border text-[12px]" /></td>
+                        <td className="px-1 py-1"><input type="date" value={fr.fechaProduccion} onChange={(e) => patchForm(idx, { fechaProduccion: e.target.value })} className="w-[128px] h-8 px-1 rounded-lg border text-[12px]" /></td>
+                        <td className="px-1 py-1"><select value={fr.turno} onChange={(e) => patchForm(idx, { turno: e.target.value as Turno })} className="h-8 px-1 rounded-lg border text-[12px]"><option value="I">I</option><option value="II">II</option><option value="I-II">I-II</option></select></td>
                         {(["rtaw", "mohos", "cTotales", "eColi", "enterobacterias", "levaduras", "sAureus"] as const).map((k) => (
-                          <td key={k} className="px-1 py-1">
-                            <input value={fr[k]} onChange={(e) => patchForm(idx, { [k]: e.target.value })} className="w-[64px] h-8 px-1.5 rounded-lg border text-[12px]" style={{ borderColor: "var(--md-outline-variant)" }} placeholder="—" />
-                          </td>
+                          <td key={k} className="px-1 py-1"><input value={fr[k]} onChange={(e) => patchForm(idx, { [k]: e.target.value })} className="w-[64px] h-8 px-1.5 rounded-lg border text-[12px]" /></td>
                         ))}
-                        <td className="px-1 py-1"><input value={fr.analista} onChange={(e) => patchForm(idx, { analista: e.target.value })} className="w-[80px] h-8 px-1.5 rounded-lg border text-[12px]" style={{ borderColor: "var(--md-outline-variant)" }} /></td>
-                        <td className="px-1 py-1 text-center">
-                          <input type="checkbox" checked={fr.liberado} onChange={(e) => patchForm(idx, { liberado: e.target.checked, liberadoPor: e.target.checked ? fr.liberadoPor || "NEREYDA" : "", fechaLiberacion: e.target.checked ? fr.fechaLiberacion || new Date().toISOString().slice(0, 10) : "" })} />
-                        </td>
+                        <td className="px-1 py-1"><input value={fr.analista} onChange={(e) => patchForm(idx, { analista: e.target.value })} className="w-[80px] h-8 px-1.5 rounded-lg border text-[12px]" /></td>
+                        <td className="px-1 py-1 text-center"><input type="checkbox" checked={fr.liberado} onChange={(e) => patchForm(idx, { liberado: e.target.checked, liberadoPor: e.target.checked ? fr.liberadoPor || "NEREYDA" : "", fechaLiberacion: e.target.checked ? fr.fechaLiberacion || new Date().toISOString().slice(0, 10) : "" })} /></td>
                       </tr>
                     ))}
                   </tbody>
@@ -575,9 +545,7 @@ export default function MicroRegistroSlugPage() {
               </div>
               {saveError && <p className="text-[13px] mb-3" style={{ color: "var(--md-error)" }}>{saveError}</p>}
               <div className="flex gap-2">
-                <button type="button" onClick={handleSave} disabled={saving} className="inline-flex items-center gap-1.5 h-10 px-5 rounded-full text-[13.5px] font-medium disabled:opacity-60" style={{ background: "var(--md-primary)", color: "var(--md-on-primary)" }}>
-                  <Save size={16} /> {saving ? "Guardando…" : "Guardar lote"}
-                </button>
+                <button type="button" onClick={handleSave} disabled={saving} className="inline-flex items-center gap-1.5 h-10 px-5 rounded-full text-[13.5px] font-medium" style={{ background: "var(--md-primary)", color: "var(--md-on-primary)" }}><Save size={16} /> Guardar lote</button>
                 <button type="button" onClick={() => setVista("lista")} className="h-10 px-4 rounded-full text-[13.5px]" style={{ color: "var(--md-on-surface-variant)" }}>Cancelar</button>
               </div>
             </div>
@@ -586,13 +554,10 @@ export default function MicroRegistroSlugPage() {
 
         {chartLote && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45" onClick={() => setChartLote(null)}>
-            <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border shadow-xl" style={{ background: "var(--md-surface-container-lowest)", borderColor: "color-mix(in srgb, var(--md-outline-variant) 50%, transparent)" }} onClick={(e) => e.stopPropagation()}>
-              <div className="flex items-center justify-between gap-3 px-4 py-3 border-b sticky top-0" style={{ background: "var(--md-surface-container-lowest)", borderColor: "color-mix(in srgb, var(--md-outline-variant) 45%, transparent)" }}>
-                <div>
-                  <h3 className="text-[15px] font-semibold" style={{ color: "var(--md-on-surface)" }}>Lote {chartLote}</h3>
-                  <p className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>Gráfico RTAW / Mohos · análisis del lote</p>
-                </div>
-                <button type="button" onClick={() => setChartLote(null)} className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-[var(--md-surface-container)]" aria-label="Cerrar"><X size={18} /></button>
+            <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border shadow-xl" style={{ background: "var(--md-surface-container-lowest)" }} onClick={(e) => e.stopPropagation()}>
+              <div className="flex items-center justify-between gap-3 px-4 py-3 border-b sticky top-0" style={{ background: "var(--md-surface-container-lowest)" }}>
+                <h3 className="text-[15px] font-semibold">Lote {chartLote}</h3>
+                <button type="button" onClick={() => setChartLote(null)} className="w-9 h-9 rounded-full flex items-center justify-center" aria-label="Cerrar"><X size={18} /></button>
               </div>
               <div className="p-4 space-y-4">
                 <MicroLoteChart lote={chartLote} rows={chartItems} height={240} />
