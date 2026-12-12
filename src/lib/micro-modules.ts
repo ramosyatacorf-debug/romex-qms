@@ -21,7 +21,6 @@ export interface MicroModuleDef {
   description: string;
   kind: MicroKind;
   storageKey: string;
-  /** listo para usar en UI (lote-parrilla implementado primero) */
   ready: boolean;
   chartSeries: Array<"rtaw" | "mohos">;
   parrillasDefault: string[];
@@ -75,13 +74,13 @@ export const MICRO_MODULES: MicroModuleDef[] = [
   {
     slug: "torta-trozada-lima",
     title: "Torta trozada Lima",
-    short: "Lotes · Parrillas",
-    description: "Registros micro de torta trozada (Lima).",
-    kind: "lote-parrilla",
+    short: "Lote · código muestra · dilución 2ª/3ª",
+    description: "Torta trozada Lima: lote, código de muestra A(n) y diluciones SEGUNDA/TERCERA.",
+    kind: "dilucion",
     storageKey: "romex_micro_torta_trozada_lima",
     ready: true,
     chartSeries: ["rtaw", "mohos"],
-    parrillasDefault: ["N-1", "N-2", "N-3", "N-4", "N-5", "N-6", "N-7", "N-8"],
+    parrillasDefault: [],
   },
   {
     slug: "prensa",
