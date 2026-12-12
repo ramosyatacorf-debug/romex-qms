@@ -86,13 +86,13 @@ export const MICRO_MODULES: MicroModuleDef[] = [
   {
     slug: "prensa",
     title: "Prensa",
-    short: "Big bag · # prensa",
-    description: "Microbiología de prensa: código big bag, # prensa y UFC.",
+    short: "Big bag · # prensa · por mes",
+    description: "Prensa: código y # big bag, # prensa, tiempo, presión, origen y UFC. Organizado por mes.",
     kind: "prensa",
     storageKey: "romex_micro_prensa",
     ready: true,
     chartSeries: ["rtaw", "mohos"],
-    parrillasDefault: ["BB-1", "BB-2", "BB-3", "BB-4"],
+    parrillasDefault: [],
   },
   {
     slug: "licor",
