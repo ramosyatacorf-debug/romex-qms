@@ -1,4 +1,4 @@
-/** Datos de ejemplo tomados del Excel real (Torta estándar 2026). Multi-día por parrilla. */
+/** Datos de ejemplo tomados del Excel real. */
 
 import type { MicroRow } from "@/lib/micro-types";
 import { makeId } from "@/lib/micro-types";
@@ -32,12 +32,6 @@ const pathogens = {
   sAureus: lt(),
 };
 
-/**
- * Ejemplos reales del Excel:
- * - 3260109: N-1..N-3 el 10/01 (turno II), N-4..N-8 el 12/01 (turno I) → multi-día
- * - 7260112: N-1..N-2 un día, N-3..N-5 otro, N-6..N-8 otro
- * - 23251229: N-1 y N-8 vacías (incompleto)
- */
 export function seedTortaEstandar(): MicroRow[] {
   const liberado = {
     analista: "ZORKA",
@@ -70,60 +64,37 @@ export function seedTortaEstandar(): MicroRow[] {
     row({ ...liberado, fechaAnalisis: "2026-01-19", fechaProduccion: "2026-01-17", turno: "II", parrilla: "N-8", lote: loteB, rtaw: num(100), mohos: num(0), fechaLiberacion: "2026-01-24" }),
   ];
 
-  const loteC = "23251229";
-  const c: MicroRow[] = [
-    row({
-      fechaAnalisis: "",
-      fechaProduccion: "",
-      turno: "",
-      parrilla: "N-1",
-      lote: loteC,
-      rtaw: empty(),
-      mohos: empty(),
-      cTotales: empty(),
-      eColi: empty(),
-      enterobacterias: empty(),
-      levaduras: empty(),
-      sAureus: empty(),
-      analista: "",
-      liberado: false,
-      liberadoPor: "",
-      fechaLiberacion: "",
-    }),
-    ...["N-2", "N-3", "N-4", "N-5", "N-6", "N-7"].map((p) =>
-      row({
-        ...liberado,
-        fechaAnalisis: "2026-01-02",
-        fechaProduccion: "2025-12-30",
-        turno: "II",
-        parrilla: p,
-        lote: loteC,
-        rtaw: num(0),
-        mohos: num(0),
-        fechaLiberacion: "2026-01-07",
-      })
-    ),
-    row({
-      fechaAnalisis: "",
-      fechaProduccion: "",
-      turno: "",
-      parrilla: "N-8",
-      lote: loteC,
-      rtaw: empty(),
-      mohos: empty(),
-      cTotales: empty(),
-      eColi: empty(),
-      enterobacterias: empty(),
-      levaduras: empty(),
-      sAureus: empty(),
-      analista: "",
-      liberado: false,
-      liberadoPor: "",
-      fechaLiberacion: "",
-    }),
-  ];
+  return [...a, ...b];
+}
 
-  return [...a, ...b, ...c];
+/** Filas reales de PRENSA 2026 (enero) */
+export function seedPrensa(): MicroRow[] {
+  const base = { analista: "ZORKA", liberado: true, liberadoPor: "NEREYDA", ...pathogens, tipoPrensa: "standar" as const };
+  const samples: Array<Partial<MicroRow> & { rtawN: number; mohosN: number }> = [
+    { fechaAnalisis: "2026-01-02", fechaProduccion: "2025-12-30", turno: "I", codigoBigBag: "32,4,11", numBigBag: "2276", numPrensa: "1", tiempo: "20+2", presion: "500", bar: "100", origen: "TOCACHE+MOYOBAMBA", rtawN: 0, mohosN: 0, fechaLiberacion: "2026-01-07" },
+    { fechaAnalisis: "2026-01-02", fechaProduccion: "2025-12-30", turno: "I", codigoBigBag: "32,4,11", numBigBag: "2276", numPrensa: "2", tiempo: "20+2", presion: "500", bar: "100", origen: "TOCACHE+MOYOBAMBA", rtawN: 0, mohosN: 0, fechaLiberacion: "2026-01-07" },
+    { fechaAnalisis: "2026-01-02", fechaProduccion: "2025-12-30", turno: "I", codigoBigBag: "32,4,11", numBigBag: "2277", numPrensa: "3", tiempo: "20+2", presion: "500", bar: "100", origen: "TOCACHE+MOYOBAMBA", rtawN: 0, mohosN: 0, fechaLiberacion: "2026-01-07" },
+    { fechaAnalisis: "2026-01-02", fechaProduccion: "2025-12-30", turno: "I", codigoBigBag: "32,1,12", numBigBag: "2278", numPrensa: "1", tiempo: "20+2", presion: "500", bar: "100", origen: "TOCACHE+MOYOBAMBA", rtawN: 400, mohosN: 0, fechaLiberacion: "2026-01-07" },
+    { fechaAnalisis: "2026-01-02", fechaProduccion: "2025-12-30", turno: "I", codigoBigBag: "32,1,12", numBigBag: "2278", numPrensa: "2", tiempo: "20+2", presion: "500", bar: "100", origen: "TOCACHE+MOYOBAMBA", rtawN: 400, mohosN: 0, fechaLiberacion: "2026-01-07" },
+    { fechaAnalisis: "2026-01-02", fechaProduccion: "2025-12-30", turno: "II", codigoBigBag: "32,2,13", numBigBag: "2280", numPrensa: "1", tiempo: "20+2", presion: "500", bar: "100", origen: "TOCACHE+MOYOBAMBA", rtawN: 100, mohosN: 0, fechaLiberacion: "2026-01-07" },
+    { fechaAnalisis: "2026-01-05", fechaProduccion: "2026-01-03", turno: "II", codigoBigBag: "32,2,21", numBigBag: "2297", numPrensa: "1", tiempo: "20+2", presion: "500", bar: "100", origen: "MOYOBAMBA +TINGO MARIA", rtawN: 900, mohosN: 0, fechaLiberacion: "2026-01-10", tipoPrensa: "organico" },
+    { fechaAnalisis: "2026-01-05", fechaProduccion: "2026-01-03", turno: "II", codigoBigBag: "32,2,21", numBigBag: "2297", numPrensa: "2", tiempo: "20+2", presion: "500", bar: "100", origen: "MOYOBAMBA +TINGO MARIA", rtawN: 900, mohosN: 0, fechaLiberacion: "2026-01-10", tipoPrensa: "organico" },
+    { fechaAnalisis: "2026-01-05", fechaProduccion: "2026-01-04", turno: "III", codigoBigBag: "32,4,23", numBigBag: "2300", numPrensa: "1", tiempo: "20+2", presion: "500", bar: "100", origen: "TINGO MARIA +TARAPOTO", rtawN: 800, mohosN: 0, fechaLiberacion: "2026-01-10", tipoPrensa: "alcalino" },
+    { fechaAnalisis: "2026-01-05", fechaProduccion: "2026-01-04", turno: "III", codigoBigBag: "32,4,23", numBigBag: "2301", numPrensa: "3", tiempo: "20+2", presion: "500", bar: "100", origen: "TINGO MARIA +TARAPOTO", rtawN: 800, mohosN: 0, fechaLiberacion: "2026-01-10", tipoPrensa: "alcalino" },
+  ];
+  return samples.map((s) =>
+    row({
+      ...base,
+      ...s,
+      turno: (s.turno as MicroRow["turno"]) || "I",
+      tipoPrensa: (s.tipoPrensa as MicroRow["tipoPrensa"]) || "standar",
+      parrilla: String(s.numBigBag || ""),
+      lote: String(s.codigoBigBag || ""),
+      rtaw: num(s.rtawN),
+      mohos: num(s.mohosN),
+      fechaLiberacion: s.fechaLiberacion || "",
+    })
+  );
 }
 
 export function seedForSlug(slug: string): MicroRow[] | null {
@@ -140,13 +111,6 @@ export function seedForSlug(slug: string): MicroRow[] | null {
       lote: r.lote.startsWith("DEMO") ? r.lote : `DEMO-${r.lote}`,
     }));
   }
-  if (slug === "prensa") {
-    return seedTortaEstandar().map((r, i) => ({
-      ...r,
-      id: makeId(),
-      lote: `PRENSA-${r.lote}`,
-      parrilla: `BB-${(i % 4) + 1}`,
-    }));
-  }
+  if (slug === "prensa") return seedPrensa();
   return null;
 }
