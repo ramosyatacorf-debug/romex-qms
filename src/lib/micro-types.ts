@@ -1,4 +1,4 @@
-/** Tipos compartidos — registros microbiológicos (lotes / parrillas) */
+/** Tipos compartidos — registros microbiológicos (lotes / parrillas / prensa) */
 
 export type AssayKind = "number" | "lt" | "npc" | "empty";
 
@@ -8,7 +8,10 @@ export interface AssayValue {
   value?: number;
 }
 
-export type Turno = "I" | "II" | "I-II" | "";
+export type Turno = "I" | "II" | "I-II" | "III" | "";
+
+/** Tipo de producto prensa (leyenda del Excel) */
+export type PrensaTipo = "standar" | "organico" | "alcalino" | "";
 
 export interface MicroRow {
   id: string;
@@ -30,6 +33,15 @@ export interface MicroRow {
   fechaLiberacion: string;
   observaciones: string;
   createdAt: string;
+  /** Campos específicos de Prensa (Excel PRENSA 2026) */
+  codigoBigBag?: string;
+  numBigBag?: string;
+  numPrensa?: string;
+  tiempo?: string;
+  presion?: string;
+  bar?: string;
+  origen?: string;
+  tipoPrensa?: PrensaTipo;
 }
 
 export function emptyAssay(): AssayValue {
