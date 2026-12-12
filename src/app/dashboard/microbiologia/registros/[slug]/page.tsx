@@ -31,6 +31,7 @@ import MicroLoteChart from "@/components/MicroLoteChart";
 import { seedForSlug } from "@/lib/micro-seed";
 import PrensaRegistros from "@/components/PrensaRegistros";
 import TrozadaLimaRegistros from "@/components/TrozadaLimaRegistros";
+import ControlTemperatura from "@/components/ControlTemperatura";
 
 type Vista = "lista" | "editar";
 type LoteStatus = "Pendiente" | "En proceso" | "Liberado parcial" | "Liberado";
@@ -185,7 +186,7 @@ export default function MicroRegistroSlugPage() {
   const unitLabel = "Parrilla";
 
   useEffect(() => {
-    if (!storageKey || mod?.kind === "prensa" || mod?.slug === "torta-trozada-lima") return;
+    if (!storageKey || mod?.kind === "prensa" || mod?.slug === "torta-trozada-lima" || mod?.kind === "temperatura") return;
     let data = loadRows(storageKey);
     if (data.length === 0) {
       const seed = seedForSlug(slug);
@@ -293,6 +294,14 @@ export default function MicroRegistroSlugPage() {
     return (
       <DashboardShell>
         <TrozadaLimaRegistros />
+      </DashboardShell>
+    );
+  }
+
+  if (mod.slug === "control-temperatura" || mod.kind === "temperatura") {
+    return (
+      <DashboardShell>
+        <ControlTemperatura />
       </DashboardShell>
     );
   }
