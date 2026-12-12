@@ -33,7 +33,6 @@ export interface MicroRow {
   fechaLiberacion: string;
   observaciones: string;
   createdAt: string;
-  /** Prensa */
   codigoBigBag?: string;
   numBigBag?: string;
   numPrensa?: string;
@@ -42,10 +41,8 @@ export interface MicroRow {
   bar?: string;
   origen?: string;
   tipoPrensa?: PrensaTipo;
-  /** Torta trozada Lima / diluciones */
   codigoMuestra?: string;
   dilucion?: DilucionNivel;
-  /** Control de temperatura */
   codigoTanque?: string;
   hora?: string;
   numTanque?: string;
@@ -54,6 +51,13 @@ export interface MicroRow {
   diferencia?: number | null;
   origenGrano?: string;
   responsable?: string;
+  muestraEnviada?: string;
+  pesoMuestra?: string;
+  esterilizado?: string;
+  destino?: string;
+  numDiluciones?: string;
+  numCajas?: string;
+  colaborador?: string;
 }
 
 export function emptyAssay(): AssayValue {
