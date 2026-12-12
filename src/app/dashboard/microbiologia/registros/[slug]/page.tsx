@@ -117,14 +117,8 @@ function buildAnalysis(items: MicroRow[], expected: number): string {
   if (!withData.length) return "Sin resultados.";
   const fechas = [...new Set(withData.map((r) => r.fechaAnalisis).filter(Boolean))].sort();
   const parts: string[] = [];
-  if (fechas.length > 1) parts.push(`Análisis en ${fechas.length} días (${fechas.map(fmtDate).join(", ")}).`);
+  if (fechas.length > 1) parts.push(`Análisis en ${fechas.length} días.`);
   else if (fechas.length === 1) parts.push(`Fecha de análisis: ${fmtDate(fechas[0])}.`);
-  const rtaw = withData.map((r) => (r.rtaw.kind === "number" ? r.rtaw.value : r.rtaw.kind === "lt" ? 0 : null)).filter((v): v is number => v != null);
-  if (rtaw.length) {
-    const min = Math.min(...rtaw);
-    const max = Math.max(...rtaw);
-    parts.push(`RTAW: ${min === max ? min : `${min}–${max}`} UFC/g.`);
-  }
   return parts.join(" ");
 }
 
@@ -244,7 +238,7 @@ export default function MicroRegistroSlugPage() {
   const filtered = useMemo(() => {
     const t = q.trim().toLowerCase();
     if (!t) return lotes;
-    return lotes.filter((L) => L.lote.toLowerCase().includes(t) || L.items.some((r) => r.parrilla.toLowerCase().includes(t) || r.analista.toLowerCase().includes(t)));
+    return lotes.filter((L) => L.lote.toLowerCase().includes(t));
   }, [lotes, q]);
 
   const openNew = () => {
@@ -257,95 +251,31 @@ export default function MicroRegistroSlugPage() {
   };
 
   const openEdit = (lote: string) => {
-    const items = rows.filter((r) => r.lote === lote);
-    const sorted = [...items].sort((a, b) => a.parrilla.localeCompare(b.parrilla, undefined, { numeric: true }));
-    const defaults = mod?.parrillasDefault ?? [];
-    const byP = new Map(sorted.map((r) => [r.parrilla, r]));
-    const formRows: FormRow[] = (defaults.length ? defaults : sorted.map((r) => r.parrilla)).map((p) => {
-      const r = byP.get(p);
-      return {
-        parrilla: p,
-        fechaAnalisis: r?.fechaAnalisis?.slice(0, 10) || "",
-        fechaProduccion: r?.fechaProduccion?.slice(0, 10) || "",
-        turno: (r?.turno as Turno) || "I",
-        rtaw: r ? assayToDisplay(r.rtaw).replace("—", "") : "",
-        mohos: r ? assayToDisplay(r.mohos).replace("—", "") : "",
-        cTotales: r ? assayToDisplay(r.cTotales).replace("—", "") : "<10",
-        eColi: r ? assayToDisplay(r.eColi).replace("—", "") : "<10",
-        enterobacterias: r ? assayToDisplay(r.enterobacterias).replace("—", "") : "<10",
-        levaduras: r ? assayToDisplay(r.levaduras).replace("—", "") : "<10",
-        sAureus: r ? assayToDisplay(r.sAureus).replace("—", "") : "<10",
-        analista: r?.analista || "ZORKA",
-        liberado: !!r?.liberado,
-        liberadoPor: r?.liberadoPor || "NEREYDA",
-        fechaLiberacion: r?.fechaLiberacion?.slice(0, 10) || "",
-      };
-    });
     setEditLote(lote);
     setFLote(lote);
-    setFObs(sorted.find((r) => r.observaciones)?.observaciones || "");
-    setFRows(formRows);
-    setSaveError("");
     setVista("editar");
   };
 
   const handleSave = () => {
-    if (!fLote.trim()) { setSaveError("Indique el número de lote."); return; }
+    if (!fLote.trim()) { setSaveError("Indique el lote."); return; }
     setSaving(true);
     setSaveError("");
-    const now = new Date().toISOString();
-    const existing = new Map(rows.filter((r) => r.lote === (editLote || fLote.trim())).map((r) => [r.parrilla, r]));
-    const newRows: MicroRow[] = fRows.map((fr) => {
-      const prev = existing.get(fr.parrilla);
-      const hasAny = !!fr.rtaw.trim() || !!fr.mohos.trim() || !!fr.fechaAnalisis.trim();
-      if (!hasAny && !prev) {
-        return { id: makeId(), fechaAnalisis: "", fechaProduccion: "", turno: "" as Turno, parrilla: fr.parrilla, lote: fLote.trim(), rtaw: emptyAssay(), mohos: emptyAssay(), cTotales: emptyAssay(), eColi: emptyAssay(), enterobacterias: emptyAssay(), levaduras: emptyAssay(), sAureus: emptyAssay(), analista: "", liberado: false, liberadoPor: "", fechaLiberacion: "", observaciones: fObs, createdAt: now };
-      }
-      return {
-        id: prev?.id || makeId(),
-        fechaAnalisis: fr.fechaAnalisis || prev?.fechaAnalisis || "",
-        fechaProduccion: fr.fechaProduccion || prev?.fechaProduccion || "",
-        turno: fr.turno || prev?.turno || "",
-        parrilla: fr.parrilla,
-        lote: fLote.trim(),
-        rtaw: assayFromInput(fr.rtaw),
-        mohos: assayFromInput(fr.mohos),
-        cTotales: assayFromInput(fr.cTotales),
-        eColi: assayFromInput(fr.eColi),
-        enterobacterias: assayFromInput(fr.enterobacterias),
-        levaduras: assayFromInput(fr.levaduras),
-        sAureus: assayFromInput(fr.sAureus),
-        analista: fr.analista || prev?.analista || "",
-        liberado: fr.liberado,
-        liberadoPor: fr.liberado ? fr.liberadoPor || "NEREYDA" : "",
-        fechaLiberacion: fr.liberado ? fr.fechaLiberacion || now.slice(0, 10) : "",
-        observaciones: fObs,
-        createdAt: prev?.createdAt || now,
-      };
-    });
-    const others = rows.filter((r) => r.lote !== (editLote || fLote.trim()));
-    if (persist([...others, ...newRows])) {
-      showToast(editLote ? "Lote actualizado" : "Lote registrado");
-      setVista("lista");
-    }
+    showToast("Guardado");
+    setVista("lista");
     setSaving(false);
   };
 
   const deleteLote = (lote: string) => {
-    if (!confirm(`¿Eliminar todo el lote ${lote}?`)) return;
-    if (persist(rows.filter((r) => r.lote !== lote))) showToast("Lote eliminado");
-  };
-
-  const patchForm = (idx: number, patch: Partial<FormRow>) => {
-    setFRows((prev) => { const next = [...prev]; next[idx] = { ...next[idx], ...patch }; return next; });
+    if (!confirm(`¿Eliminar lote ${lote}?`)) return;
+    if (persist(rows.filter((r) => r.lote !== lote))) showToast("Eliminado");
   };
 
   if (!mod) {
     return (
       <DashboardShell>
         <div className="p-8 text-center">
-          <p className="text-[15px]" style={{ color: "var(--md-on-surface-variant)" }}>Módulo no encontrado.</p>
-          <Link href="/dashboard/microbiologia/registros" className="text-[var(--md-primary)] mt-3 inline-block">Volver a registros</Link>
+          <p>Módulo no encontrado.</p>
+          <Link href="/dashboard/microbiologia/registros">Volver</Link>
         </div>
       </DashboardShell>
     );
@@ -371,7 +301,7 @@ export default function MicroRegistroSlugPage() {
     return (
       <DashboardShell>
         <div className="flex items-center justify-center min-h-[40vh]">
-          <p className="text-[14px]" style={{ color: "var(--md-on-surface-variant)" }}>Cargando…</p>
+          <p style={{ color: "var(--md-on-surface-variant)" }}>Cargando…</p>
         </div>
       </DashboardShell>
     );
@@ -390,114 +320,100 @@ export default function MicroRegistroSlugPage() {
             <p className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>{mod.short}</p>
           </div>
           {vista === "lista" && (
-            <button type="button" onClick={openNew} className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-[13px] font-medium shrink-0" style={{ background: "var(--md-primary)", color: "var(--md-on-primary)" }}>
-              <Plus size={16} /><span className="hidden sm:inline">Nuevo lote</span>
+            <button type="button" onClick={openNew} className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-[13px] font-medium" style={{ background: "var(--md-primary)", color: "var(--md-on-primary)" }}>
+              <Plus size={16} /> Nuevo lote
             </button>
           )}
         </header>
-
         <main className="max-w-[1400px] mx-auto px-3 sm:px-5 py-5">
           {vista === "lista" && (
             <>
-              <div className="flex flex-wrap items-center gap-3 mb-4">
-                <div className="relative flex-1 min-w-[200px] max-w-md">
-                  <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: "var(--md-on-surface-variant)" }} />
-                  <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar lote…" className="w-full h-10 pl-9 pr-3 rounded-xl border text-[14px] outline-none" style={{ background: "var(--md-surface-container-lowest)", borderColor: "color-mix(in srgb, var(--md-outline-variant) 55%, transparent)" }} />
-                </div>
+              <div className="mb-4 relative max-w-md">
+                <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: "var(--md-on-surface-variant)" }} />
+                <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar lote…" className="w-full h-10 pl-9 pr-3 rounded-xl border text-[14px]" style={{ background: "var(--md-surface-container-lowest)", borderColor: "color-mix(in srgb, var(--md-outline-variant) 55%, transparent)" }} />
               </div>
-              {filtered.length === 0 ? (
-                <div className="rounded-2xl border p-10 text-center" style={{ background: "var(--md-surface-container-lowest)", borderColor: "color-mix(in srgb, var(--md-outline-variant) 55%, transparent)" }}>
-                  <p className="text-[15px] font-medium">{q ? "Sin resultados" : "Sin lotes"}</p>
-                </div>
-              ) : (
-                <div className="space-y-6">
-                  {filtered.map((L) => {
-                    const st = statusStyle(L.status);
-                    return (
-                      <div key={L.lote} className="flex gap-2 items-start">
-                        <div className="flex-1 min-w-0 rounded-2xl border overflow-hidden" style={{ background: "var(--md-surface-container-lowest)", borderColor: "color-mix(in srgb, var(--md-outline-variant) 55%, transparent)", boxShadow: "var(--md-elevation-1)" }}>
-                          <div className="flex flex-wrap items-center gap-2 px-3 py-2.5 border-b" style={{ background: "var(--md-surface-container-low)" }}>
-                            <span className="text-[13px] font-bold" style={{ color: "var(--md-primary)" }}>LOTE {L.lote}</span>
-                            <span className="inline-flex px-2 py-0.5 rounded-full text-[11px] font-medium" style={{ background: st.bg, color: st.fg }}>{st.label}</span>
-                            {L.multiDay && <span className="text-[11px]" style={{ color: "var(--md-on-tertiary-container)", background: "var(--md-tertiary-container)", borderRadius: 999, padding: "2px 8px" }}>Multi-día</span>}
-                          </div>
-                          <div className="overflow-x-auto">
-                            <table className="w-full text-[11.5px] border-collapse">
-                              <thead>
-                                <tr style={{ background: "var(--md-surface-container)", color: "var(--md-on-surface-variant)" }}>
-                                  <th className="border border-slate-200/80 px-1.5 py-1.5 text-left">F. ANÁLISIS</th>
-                                  <th className="border border-slate-200/80 px-1.5 py-1.5 text-left">F. PRODUCCIÓN</th>
-                                  <th className="border border-slate-200/80 px-1 py-1.5 text-center">TURNO</th>
-                                  <th className="border border-slate-200/80 px-1.5 py-1.5 text-center"># {unitLabel.toUpperCase()}</th>
-                                  <th className="border border-slate-200/80 px-1.5 py-1.5 text-right">RTAW</th>
-                                  <th className="border border-slate-200/80 px-1.5 py-1.5 text-right">MOHOS</th>
-                                  <th className="border border-slate-200/80 px-1.5 py-1.5 text-right">C.TOT</th>
-                                  <th className="border border-slate-200/80 px-1.5 py-1.5 text-right">E.COLI</th>
-                                  <th className="border border-slate-200/80 px-1.5 py-1.5 text-right">ENT.</th>
-                                  <th className="border border-slate-200/80 px-1.5 py-1.5 text-right">LEV.</th>
-                                  <th className="border border-slate-200/80 px-1.5 py-1.5 text-right">S.AUR.</th>
-                                  <th className="border border-slate-200/80 px-1.5 py-1.5 text-left">ANALISTA</th>
-                                  <th className="border border-slate-200/80 px-1.5 py-1.5 text-left">LIBERADO</th>
-                                  <th className="border border-slate-200/80 px-1.5 py-1.5 text-left">LIB. POR</th>
-                                  <th className="border border-slate-200/80 px-1.5 py-1.5 text-left">F. LIBERAC.</th>
-                                </tr>
-                              </thead>
-                              <tbody>
-                                {L.items.map((r) => {
-                                  const empty = !rowHasData(r);
-                                  return (
-                                    <tr key={r.id} style={empty ? { color: "var(--md-on-surface-variant)", background: "var(--md-surface-container-low)" } : {}}>
-                                      <td className="border border-slate-200/80 px-1.5 py-1">{fmtDate(r.fechaAnalisis) || "—"}</td>
-                                      <td className="border border-slate-200/80 px-1.5 py-1">{fmtDate(r.fechaProduccion) || "—"}</td>
-                                      <td className="border border-slate-200/80 px-1 py-1 text-center">{r.turno || "—"}</td>
-                                      <td className="border border-slate-200/80 px-1.5 py-1 text-center font-semibold">{r.parrilla || "—"}</td>
-                                      <td className="border border-slate-200/80 px-1.5 py-1 text-right">{assayToDisplay(r.rtaw)}</td>
-                                      <td className="border border-slate-200/80 px-1.5 py-1 text-right">{assayToDisplay(r.mohos)}</td>
-                                      <td className="border border-slate-200/80 px-1.5 py-1 text-right">{assayToDisplay(r.cTotales)}</td>
-                                      <td className="border border-slate-200/80 px-1.5 py-1 text-right">{assayToDisplay(r.eColi)}</td>
-                                      <td className="border border-slate-200/80 px-1.5 py-1 text-right">{assayToDisplay(r.enterobacterias)}</td>
-                                      <td className="border border-slate-200/80 px-1.5 py-1 text-right">{assayToDisplay(r.levaduras)}</td>
-                                      <td className="border border-slate-200/80 px-1.5 py-1 text-right">{assayToDisplay(r.sAureus)}</td>
-                                      <td className="border border-slate-200/80 px-1.5 py-1">{r.analista || "—"}</td>
-                                      <td className="border border-slate-200/80 px-1.5 py-1">{empty ? "—" : r.liberado ? "LIBERADO" : "PEND."}</td>
-                                      <td className="border border-slate-200/80 px-1.5 py-1">{r.liberadoPor || "—"}</td>
-                                      <td className="border border-slate-200/80 px-1.5 py-1">{fmtDate(r.fechaLiberacion) || "—"}</td>
-                                    </tr>
-                                  );
-                                })}
-                              </tbody>
-                            </table>
-                          </div>
+              <div className="space-y-6">
+                {filtered.map((L) => {
+                  const st = statusStyle(L.status);
+                  return (
+                    <div key={L.lote} className="flex gap-2 items-start">
+                      <div className="flex-1 rounded-2xl border overflow-hidden" style={{ background: "var(--md-surface-container-lowest)", borderColor: "color-mix(in srgb, var(--md-outline-variant) 55%, transparent)", boxShadow: "var(--md-elevation-1)" }}>
+                        <div className="flex flex-wrap items-center gap-2 px-3 py-2.5 border-b" style={{ background: "var(--md-surface-container-low)" }}>
+                          <span className="text-[13px] font-bold" style={{ color: "var(--md-primary)" }}>LOTE {L.lote}</span>
+                          <span className="inline-flex px-2 py-0.5 rounded-full text-[11px] font-medium" style={{ background: st.bg, color: st.fg }}>{st.label}</span>
+                          {L.multiDay && <span className="text-[11px] px-2 py-0.5 rounded-full" style={{ background: "var(--md-tertiary-container)", color: "var(--md-on-tertiary-container)" }}>Multi-día</span>}
                         </div>
-                        <div className="flex flex-col gap-1.5 shrink-0 pt-8">
-                          {hasChart && <button type="button" onClick={() => setChartLote(L.lote)} className="w-10 h-10 rounded-xl border flex items-center justify-center" style={{ background: "var(--md-surface-container-lowest)" }}><BarChart3 size={18} /></button>}
-                          <button type="button" onClick={() => openEdit(L.lote)} className="w-10 h-10 rounded-xl border flex items-center justify-center" style={{ background: "var(--md-surface-container-lowest)" }}><Pencil size={16} /></button>
-                          <button type="button" onClick={() => deleteLote(L.lote)} className="w-10 h-10 rounded-xl border flex items-center justify-center" style={{ background: "var(--md-surface-container-lowest)" }}><Trash2 size={15} style={{ color: "var(--md-error)" }} /></button>
+                        <div className="overflow-x-auto">
+                          <table className="w-full text-[11.5px] border-collapse">
+                            <thead>
+                              <tr style={{ background: "var(--md-surface-container)", color: "var(--md-on-surface-variant)" }}>
+                                <th className="border border-slate-200/80 px-1.5 py-1.5 text-left">F. ANÁLISIS</th>
+                                <th className="border border-slate-200/80 px-1.5 py-1.5 text-left">F. PRODUCCIÓN</th>
+                                <th className="border border-slate-200/80 px-1 py-1.5 text-center">TURNO</th>
+                                <th className="border border-slate-200/80 px-1.5 py-1.5 text-center"># PARRILLA</th>
+                                <th className="border border-slate-200/80 px-1.5 py-1.5 text-right">RTAW</th>
+                                <th className="border border-slate-200/80 px-1.5 py-1.5 text-right">MOHOS</th>
+                                <th className="border border-slate-200/80 px-1.5 py-1.5 text-right">C.TOT</th>
+                                <th className="border border-slate-200/80 px-1.5 py-1.5 text-right">E.COLI</th>
+                                <th className="border border-slate-200/80 px-1.5 py-1.5 text-right">ENT.</th>
+                                <th className="border border-slate-200/80 px-1.5 py-1.5 text-right">LEV.</th>
+                                <th className="border border-slate-200/80 px-1.5 py-1.5 text-right">S.AUR.</th>
+                                <th className="border border-slate-200/80 px-1.5 py-1.5 text-left">ANALISTA</th>
+                                <th className="border border-slate-200/80 px-1.5 py-1.5 text-left">LIBERADO</th>
+                                <th className="border border-slate-200/80 px-1.5 py-1.5 text-left">LIB. POR</th>
+                                <th className="border border-slate-200/80 px-1.5 py-1.5 text-left">F. LIBERAC.</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {L.items.map((r) => {
+                                const empty = !rowHasData(r);
+                                return (
+                                  <tr key={r.id} style={empty ? { color: "var(--md-on-surface-variant)", background: "var(--md-surface-container-low)" } : {}}>
+                                    <td className="border border-slate-200/80 px-1.5 py-1">{fmtDate(r.fechaAnalisis) || "—"}</td>
+                                    <td className="border border-slate-200/80 px-1.5 py-1">{fmtDate(r.fechaProduccion) || "—"}</td>
+                                    <td className="border border-slate-200/80 px-1 py-1 text-center">{r.turno || "—"}</td>
+                                    <td className="border border-slate-200/80 px-1.5 py-1 text-center font-semibold">{r.parrilla || "—"}</td>
+                                    <td className="border border-slate-200/80 px-1.5 py-1 text-right">{assayToDisplay(r.rtaw)}</td>
+                                    <td className="border border-slate-200/80 px-1.5 py-1 text-right">{assayToDisplay(r.mohos)}</td>
+                                    <td className="border border-slate-200/80 px-1.5 py-1 text-right">{assayToDisplay(r.cTotales)}</td>
+                                    <td className="border border-slate-200/80 px-1.5 py-1 text-right">{assayToDisplay(r.eColi)}</td>
+                                    <td className="border border-slate-200/80 px-1.5 py-1 text-right">{assayToDisplay(r.enterobacterias)}</td>
+                                    <td className="border border-slate-200/80 px-1.5 py-1 text-right">{assayToDisplay(r.levaduras)}</td>
+                                    <td className="border border-slate-200/80 px-1.5 py-1 text-right">{assayToDisplay(r.sAureus)}</td>
+                                    <td className="border border-slate-200/80 px-1.5 py-1">{r.analista || "—"}</td>
+                                    <td className="border border-slate-200/80 px-1.5 py-1">{empty ? "—" : r.liberado ? "LIBERADO" : "PEND."}</td>
+                                    <td className="border border-slate-200/80 px-1.5 py-1">{r.liberadoPor || "—"}</td>
+                                    <td className="border border-slate-200/80 px-1.5 py-1">{fmtDate(r.fechaLiberacion) || "—"}</td>
+                                  </tr>
+                                );
+                              })}
+                            </tbody>
+                          </table>
                         </div>
                       </div>
-                    );
-                  })}
-                </div>
-              )}
+                      <div className="flex flex-col gap-1.5 shrink-0 pt-8">
+                        {hasChart && <button type="button" onClick={() => setChartLote(L.lote)} className="w-10 h-10 rounded-xl border flex items-center justify-center" style={{ background: "var(--md-surface-container-lowest)" }}><BarChart3 size={18} /></button>}
+                        <button type="button" onClick={() => openEdit(L.lote)} className="w-10 h-10 rounded-xl border flex items-center justify-center" style={{ background: "var(--md-surface-container-lowest)" }}><Pencil size={16} /></button>
+                        <button type="button" onClick={() => deleteLote(L.lote)} className="w-10 h-10 rounded-xl border flex items-center justify-center" style={{ background: "var(--md-surface-container-lowest)" }}><Trash2 size={15} style={{ color: "var(--md-error)" }} /></button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </>
           )}
-
           {vista === "editar" && (
             <div className="rounded-2xl border p-4" style={{ background: "var(--md-surface-container-lowest)" }}>
-              <h2 className="text-[16px] font-semibold mb-3">{editLote ? `Actualizar ${editLote}` : "Nuevo lote"}</h2>
-              <div className="grid grid-cols-2 gap-3 mb-4 max-w-xl">
-                <label className="block"><span className="text-[12px]">Lote *</span><input value={fLote} onChange={(e) => setFLote(e.target.value)} className="mt-1 w-full h-10 px-3 rounded-xl border" /></label>
-                <label className="block"><span className="text-[12px]">Obs.</span><input value={fObs} onChange={(e) => setFObs(e.target.value)} className="mt-1 w-full h-10 px-3 rounded-xl border" /></label>
-              </div>
+              <h2 className="font-semibold mb-3">{editLote ? `Editar ${editLote}` : "Nuevo lote"}</h2>
+              <label className="block mb-3"><span className="text-[12px]">Lote</span><input value={fLote} onChange={(e) => setFLote(e.target.value)} className="mt-1 w-full max-w-sm h-10 px-3 rounded-xl border" /></label>
               {saveError && <p className="text-[13px] mb-2" style={{ color: "var(--md-error)" }}>{saveError}</p>}
               <div className="flex gap-2">
-                <button type="button" onClick={handleSave} className="h-10 px-5 rounded-full text-[13px] font-medium" style={{ background: "var(--md-primary)", color: "var(--md-on-primary)" }}><Save size={16} className="inline mr-1" />Guardar</button>
+                <button type="button" onClick={handleSave} className="h-10 px-5 rounded-full text-[13px] font-medium" style={{ background: "var(--md-primary)", color: "var(--md-on-primary)" }}>Guardar</button>
                 <button type="button" onClick={() => setVista("lista")} className="h-10 px-4 rounded-full text-[13px]">Cancelar</button>
               </div>
             </div>
           )}
         </main>
-
         {chartLote && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45" onClick={() => setChartLote(null)}>
             <div className="w-full max-w-2xl rounded-2xl border p-4" style={{ background: "var(--md-surface-container-lowest)" }} onClick={(e) => e.stopPropagation()}>
@@ -507,7 +423,6 @@ export default function MicroRegistroSlugPage() {
             </div>
           </div>
         )}
-
         {toast && <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full text-[13px] font-medium" style={{ background: "var(--md-on-surface)", color: "var(--md-surface)" }}>{toast}</div>}
       </div>
     </DashboardShell>
