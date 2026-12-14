@@ -29,6 +29,9 @@ import PrensaRegistros from "@/components/PrensaRegistros";
 import TrozadaLimaRegistros from "@/components/TrozadaLimaRegistros";
 import ControlTemperatura from "@/components/ControlTemperatura";
 import LicorRegistros from "@/components/LicorRegistros";
+import PlaguicidasRegistros from "@/components/PlaguicidasRegistros";
+import RecuperacionesRegistros from "@/components/RecuperacionesRegistros";
+import MicroChartPanel from "@/components/MicroChartPanel";
 
 type Vista = "lista" | "editar";
 type LoteStatus = "Pendiente" | "En proceso" | "Liberado parcial" | "Liberado";
@@ -130,6 +133,7 @@ export default function MicroRegistroSlugPage() {
   const [q, setQ] = useState("");
   const [toast, setToast] = useState("");
   const [chartLote, setChartLote] = useState<string | null>(null);
+  const [showCompareChart, setShowCompareChart] = useState(false);
   const [editLote, setEditLote] = useState("");
   const [fLote, setFLote] = useState("");
   const [saveError, setSaveError] = useState("");
@@ -144,7 +148,9 @@ export default function MicroRegistroSlugPage() {
       mod?.kind === "prensa" ||
       mod?.slug === "torta-trozada-lima" ||
       mod?.kind === "temperatura" ||
-      mod?.slug === "licor"
+      mod?.slug === "licor" ||
+      mod?.slug === "plaguicidas" ||
+      mod?.slug === "recuperaciones"
     ) {
       return;
     }
@@ -274,6 +280,22 @@ export default function MicroRegistroSlugPage() {
     );
   }
 
+  if (mod.slug === "plaguicidas") {
+    return (
+      <DashboardShell>
+        <PlaguicidasRegistros />
+      </DashboardShell>
+    );
+  }
+
+  if (mod.slug === "recuperaciones") {
+    return (
+      <DashboardShell>
+        <RecuperacionesRegistros />
+      </DashboardShell>
+    );
+  }
+
   if (!ready) {
     return (
       <DashboardShell>
@@ -297,9 +319,16 @@ export default function MicroRegistroSlugPage() {
             <p className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>{mod.short}</p>
           </div>
           {vista === "lista" && (
-            <button type="button" onClick={openNew} className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-[13px] font-medium" style={{ background: "var(--md-primary)", color: "var(--md-on-primary)" }}>
-              <Plus size={16} /> Nuevo lote
-            </button>
+            <>
+              {hasChart && (
+                <button type="button" onClick={() => setShowCompareChart(true)} className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full text-[13px] font-medium border" style={{ borderColor: "color-mix(in srgb, var(--md-outline-variant) 55%, transparent)" }}>
+                  <BarChart3 size={16} /> Comparar lotes
+                </button>
+              )}
+              <button type="button" onClick={openNew} className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-[13px] font-medium" style={{ background: "var(--md-primary)", color: "var(--md-on-primary)" }}>
+                <Plus size={16} /> Nuevo lote
+              </button>
+            </>
           )}
         </header>
         <main className="max-w-[1400px] mx-auto px-3 sm:px-5 py-5">
@@ -402,6 +431,18 @@ export default function MicroRegistroSlugPage() {
             </div>
           )}
         </main>
+
+        <MicroChartPanel
+          open={showCompareChart}
+          onClose={() => setShowCompareChart(false)}
+          title={`${mod.title} · comparar lotes`}
+          rows={rows}
+          modes={["lotes", "month", "range"]}
+          defaultMode="lotes"
+          xKey="lote"
+          defaultType="bar"
+        />
+
         {chartLote && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45" onClick={() => setChartLote(null)}>
             <div className="w-full max-w-2xl rounded-2xl border p-4" style={{ background: "var(--md-surface-container-lowest)" }} onClick={(e) => e.stopPropagation()}>
