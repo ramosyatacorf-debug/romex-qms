@@ -1,4 +1,4 @@
-use client
+"use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -88,7 +88,7 @@ function loadRows(): MicroRow[] {
       destino: String(r.destino || ""),
       colaborador: String(r.colaborador || ""),
       muestraEnviada: String(r.muestraEnviada || ""),
-      peso: String(r.peso || ""),
+      pesoMuestra: String(r.pesoMuestra || r.peso || ""),
       numDiluciones: String(r.numDiluciones || ""),
       numCajas: String(r.numCajas || ""),
       createdAt: String(r.createdAt || new Date().toISOString()),
@@ -174,7 +174,7 @@ function rowToForm(r: MicroRow): FormState {
     fechaLiberacion: r.fechaLiberacion || "",
     colaborador: r.colaborador || "",
     muestraEnviada: r.muestraEnviada || "",
-    peso: r.peso || "",
+    peso: r.pesoMuestra || "",
     numDiluciones: r.numDiluciones || "",
     numCajas: r.numCajas || "",
   };
@@ -290,7 +290,7 @@ export default function LicorRegistros() {
       destino: form.destino.trim(),
       colaborador: form.colaborador.trim(),
       muestraEnviada: form.muestraEnviada.trim(),
-      peso: form.peso.trim(),
+      pesoMuestra: form.peso.trim(),
       numDiluciones: form.numDiluciones.trim(),
       numCajas: form.numCajas.trim(),
       createdAt: new Date().toISOString(),
@@ -422,22 +422,22 @@ export default function LicorRegistros() {
       </div>
 
       {open && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4" style={{ background: "rgba(0,0,0,0.4)" }}>
-          <div className="w-full sm:max-w-3xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border shadow-xl" style={{ background: "var(--md-surface)", borderColor: "var(--md-outline-variant)" }}>
-            <div className="sticky top-0 flex items-center justify-between px-5 py-4 border-b" style={{ background: "var(--md-surface)", borderColor: "var(--md-outline-variant)" }}>
-              <h2 className="text-[16px] font-semibold">{editId ? "Editar registro" : "Nuevo registro · Licor"}</h2>
-              <button type="button" onClick={() => setOpen(false)} className="p-2 rounded-full hover:bg-black/5"><X className="w-5 h-5" /></button>
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/45" onClick={() => setOpen(false)}>
+          <div className="w-full sm:max-w-2xl max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border shadow-xl p-4 sm:p-5" style={{ background: "var(--md-surface-container-lowest)" }} onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-[15px] font-semibold">{editId ? "Editar registro" : "Nuevo registro"}</h3>
+              <button type="button" onClick={() => setOpen(false)} className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-[var(--md-surface-container)]" aria-label="Cerrar"><X size={18} /></button>
             </div>
-            <div className="p-5 grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>F. análisis</span><input type="date" value={form.fechaAnalisis} onChange={(e) => setForm((f) => ({ ...f, fechaAnalisis: e.target.value }))} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }} /></label>
               <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>F. producción</span><input type="date" value={form.fechaProduccion} onChange={(e) => setForm((f) => ({ ...f, fechaProduccion: e.target.value }))} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }} /></label>
-              <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>Turno</span><select value={form.turno} onChange={(e) => setForm((f) => ({ ...f, turno: e.target.value as Turno }))} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }}><option value="">—</option><option value="D">Día</option><option value="N">Noche</option><option value="I">I</option><option value="II">II</option></select></label>
-              <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>Código tanque</span><input value={form.codigoTanque} onChange={(e) => setForm((f) => ({ ...f, codigoTanque: e.target.value }))} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }} /></label>
+              <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>Turno</span><select value={form.turno} onChange={(e) => setForm((f) => ({ ...f, turno: e.target.value as Turno }))} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }}><option value="">—</option><option value="I">I</option><option value="II">II</option><option value="I-II">I-II</option><option value="III">III</option></select></label>
+              <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>Cód. tanque</span><input value={form.codigoTanque} onChange={(e) => setForm((f) => ({ ...f, codigoTanque: e.target.value }))} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }} /></label>
               <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>Lote</span><input value={form.lote} onChange={(e) => setForm((f) => ({ ...f, lote: e.target.value }))} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }} /></label>
               <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>Origen</span><input value={form.origen} onChange={(e) => setForm((f) => ({ ...f, origen: e.target.value }))} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }} /></label>
               <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>Esterilizado</span><input value={form.esterilizado} onChange={(e) => setForm((f) => ({ ...f, esterilizado: e.target.value }))} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }} /></label>
               <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>Destino</span><input value={form.destino} onChange={(e) => setForm((f) => ({ ...f, destino: e.target.value }))} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }} /></label>
-              <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}># tanque</span><input value={form.numTanque} onChange={(e) => setForm((f) => ({ ...f, numTanque: e.target.value }))} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }} /></label>
+              <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}># Tanque</span><input value={form.numTanque} onChange={(e) => setForm((f) => ({ ...f, numTanque: e.target.value }))} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }} /></label>
               <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>RTAW</span><input value={form.rtaw} onChange={(e) => setForm((f) => ({ ...f, rtaw: e.target.value }))} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }} /></label>
               <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>Mohos</span><input value={form.mohos} onChange={(e) => setForm((f) => ({ ...f, mohos: e.target.value }))} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }} /></label>
               <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>C.tot</span><input value={form.cTotales} onChange={(e) => setForm((f) => ({ ...f, cTotales: e.target.value }))} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }} /></label>
@@ -451,24 +451,24 @@ export default function LicorRegistros() {
               <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>Colaborador</span><input value={form.colaborador} onChange={(e) => setForm((f) => ({ ...f, colaborador: e.target.value }))} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }} /></label>
               <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>Muestra enviada</span><input value={form.muestraEnviada} onChange={(e) => setForm((f) => ({ ...f, muestraEnviada: e.target.value }))} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }} /></label>
               <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>Peso</span><input value={form.peso} onChange={(e) => setForm((f) => ({ ...f, peso: e.target.value }))} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }} /></label>
-              <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}># diluciones</span><input value={form.numDiluciones} onChange={(e) => setForm((f) => ({ ...f, numDiluciones: e.target.value }))} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }} /></label>
-              <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}># cajas</span><input value={form.numCajas} onChange={(e) => setForm((f) => ({ ...f, numCajas: e.target.value }))} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }} /></label>
+              <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}># Diluciones</span><input value={form.numDiluciones} onChange={(e) => setForm((f) => ({ ...f, numDiluciones: e.target.value }))} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }} /></label>
+              <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}># Cajas</span><input value={form.numCajas} onChange={(e) => setForm((f) => ({ ...f, numCajas: e.target.value }))} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }} /></label>
             </div>
-            <div className="px-5 pb-5 flex justify-end gap-2">
+            <div className="mt-5 flex justify-end gap-2">
               <button type="button" onClick={() => setOpen(false)} className="h-10 px-4 rounded-full text-[13px] font-medium border" style={{ borderColor: "var(--md-outline-variant)" }}>Cancelar</button>
-              <button type="button" onClick={save} className="h-10 px-5 rounded-full text-[13px] font-semibold inline-flex items-center gap-2" style={{ background: "var(--md-primary)", color: "var(--md-on-primary)" }}><Save className="w-4 h-4" /> Guardar</button>
+              <button type="button" onClick={save} className="h-10 px-4 rounded-full text-[13px] font-semibold inline-flex items-center gap-1.5" style={{ background: "var(--md-primary)", color: "var(--md-on-primary)" }}><Save size={16} /> Guardar</button>
             </div>
           </div>
         </div>
       )}
 
       <MicroChartPanel
+        modes={["range", "month"]}
         open={chartOpen}
         onClose={() => setChartOpen(false)}
         title="Licor · UFC y tendencia"
         rows={rows}
-        defaultRange="month"
-        showRangeOptions
+        defaultMode="month"
         seriesALabel="RTAW"
         seriesBLabel="Mohos"
       />
