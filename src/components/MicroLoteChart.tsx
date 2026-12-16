@@ -75,8 +75,8 @@ export default function MicroLoteChart({
   const ticks = 4;
   const yTicks = Array.from({ length: ticks + 1 }, (_, i) => Math.round((maxY / ticks) * i));
   const heading = title || (lote ? `Resultados · Lote ${lote}` : "Resultados");
-  const sumRtaw = rtaw.reduce((a, v) => a + (v ?? 0), 0);
-  const sumMohos = mohos.reduce((a, v) => a + (v ?? 0), 0);
+  const sumRtaw = rtaw.reduce((a: number, v) => a + (v ?? 0), 0);
+  const sumMohos = mohos.reduce((a: number, v) => a + (v ?? 0), 0);
   const pieTotal = sumRtaw + sumMohos || 1;
 
   const pieSlice = (start: number, fraction: number, color: string, label: string, value: number) => {
@@ -92,48 +92,53 @@ export default function MicroLoteChart({
     const y1 = cy + r * Math.sin(a1);
     const large = fraction > 0.5 ? 1 : 0;
     const d = `M ${cx} ${cy} L ${x0} ${y0} A ${r} ${r} 0 ${large} 1 ${x1} ${y1} Z`;
-    return (
-      <g key={label}>
-        <path d={d} fill={color} opacity={0.9} />
-        <title>{`${label}: ${value}`}</title>
-      </g>
-    );
+    return <path key={label} d={d} fill={color} opacity={0.9} />;
   };
 
   const linePath = (vals: (number | null)[]) => {
     const pts: string[] = [];
     vals.forEach((v, i) => {
       if (v == null) return;
-      pts.push(`${pts.length ? "L" : "M"} ${xCenter(i)} ${yScale(v)}`);
+      const cmd = pts.length === 0 ? "M" : "L";
+      pts.push(`${cmd} ${xCenter(i)} ${yScale(v)}`);
     });
     return pts.join(" ");
   };
 
   return (
-    <div className="w-full overflow-x-auto rounded-2xl border p-3 sm:p-4" style={{ background: "var(--md-surface-container-lowest)", borderColor: "color-mix(in srgb, var(--md-outline-variant) 55%, transparent)" }}>
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-2 px-1">
-        <p className="text-[13px] font-medium" style={{ color: "var(--md-on-surface)" }}>{heading}</p>
-        <div className="flex flex-wrap items-center gap-2">
-          {showTypeSelector && (
-            <div className="flex rounded-full border overflow-hidden text-[11px] font-medium" style={{ borderColor: "color-mix(in srgb, var(--md-outline-variant) 55%, transparent)" }}>
-              {([["bar", "Barras"], ["line", "Líneas"], ["pie", "Circular"]] as const).map(([k, lab]) => (
-                <button key={k} type="button" onClick={() => setKind(k)} className="px-2.5 py-1" style={kind === k ? { background: "var(--md-secondary-container)", color: "var(--md-on-secondary-container)" } : { color: "var(--md-on-surface-variant)" }}>
-                  {lab}
-                </button>
-              ))}
-            </div>
-          )}
-          <div className="flex items-center gap-3 text-[11px]" style={{ color: "var(--md-on-surface-variant)" }}>
-            <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm" style={{ background: "var(--md-primary)" }} />{seriesALabel}</span>
-            <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm" style={{ background: "#e67e22" }} />{seriesBLabel}</span>
+    <div className="w-full">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <p className="text-[13px] font-medium" style={{ color: "var(--md-on-surface)" }}>
+          {heading}
+        </p>
+        {showTypeSelector && (
+          <div className="inline-flex rounded-full border p-0.5" style={{ borderColor: "color-mix(in srgb, var(--md-outline-variant) 55%, transparent)" }}>
+            {(["bar", "line", "pie"] as ChartKind[]).map((k) => (
+              <button
+                key={k}
+                type="button"
+                onClick={() => setKind(k)}
+                className="h-7 px-2.5 rounded-full text-[11px] font-medium"
+                style={
+                  kind === k
+                    ? { background: "var(--md-secondary-container)", color: "var(--md-on-secondary-container)" }
+                    : { color: "var(--md-on-surface-variant)" }
+                }
+              >
+                {k === "bar" ? "Barras" : k === "line" ? "Líneas" : "Circular"}
+              </button>
+            ))}
           </div>
-        </div>
+        )}
       </div>
-
+      <div className="flex items-center gap-3 mb-1 text-[11px]" style={{ color: "var(--md-on-surface-variant)" }}>
+        <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm" style={{ background: "var(--md-primary)" }} /> {seriesALabel}</span>
+        <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm" style={{ background: "#e67e22" }} /> {seriesBLabel}</span>
+      </div>
       {ordered.length === 0 ? (
-        <p className="text-[13px] py-10 text-center" style={{ color: "var(--md-on-surface-variant)" }}>Sin datos para graficar</p>
+        <p className="text-[13px] py-8 text-center" style={{ color: "var(--md-on-surface-variant)" }}>Sin datos para graficar</p>
       ) : (
-        <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label={heading}>
+        <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img">
           {kind !== "pie" &&
             yTicks.map((t) => {
               const y = yScale(t);
