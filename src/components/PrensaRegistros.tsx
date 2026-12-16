@@ -1,4 +1,4 @@
-use client;
+"use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -78,16 +78,17 @@ function loadRows(): MicroRow[] {
       lote: String(r.lote || r.codigoBigBag || ""),
       rtaw: av(r.rtaw),
       mohos: av(r.mohos),
-      ecoli: av(r.ecoli),
+      eColi: av(r.eColi),
       enterobacterias: av(r.enterobacterias),
-      cTot: av(r.cTot),
+      cTotales: av(r.cTotales),
       levaduras: av(r.levaduras),
       sAureus: av(r.sAureus),
-      liberado: String(r.liberado || ""),
+      liberado: Boolean(r.liberado),
+      liberadoPor: String(r.liberadoPor || ""),
       fechaLiberacion: String(r.fechaLiberacion || ""),
       analista: String(r.analista || ""),
       observaciones: String(r.observaciones || ""),
-      prensaTipo: (r.prensaTipo as PrensaTipo) || "standar",
+      tipoPrensa: (r.tipoPrensa as PrensaTipo) || "standar",
       codigoBigBag: String(r.codigoBigBag || ""),
       numBigBag: String(r.numBigBag || ""),
       numPrensa: String(r.numPrensa || ""),
@@ -95,6 +96,7 @@ function loadRows(): MicroRow[] {
       presion: String(r.presion || ""),
       bar: String(r.bar || ""),
       origen: String(r.origen || ""),
+      createdAt: String(r.createdAt || new Date().toISOString()),
     });
   }
   return out;
@@ -121,7 +123,7 @@ type FormState = {
   liberado: string;
   fechaLiberacion: string;
   analista: string;
-  prensaTipo: PrensaTipo;
+  tipoPrensa: PrensaTipo;
   observaciones: string;
 };
 
@@ -146,7 +148,7 @@ const emptyForm = (): FormState => ({
   liberado: "",
   fechaLiberacion: "",
   analista: "",
-  prensaTipo: "standar",
+  tipoPrensa: "standar",
   observaciones: "",
 });
 
@@ -164,15 +166,15 @@ function rowToForm(r: MicroRow): FormState {
     origen: r.origen || "",
     rtaw: assayToDisplay(r.rtaw),
     mohos: assayToDisplay(r.mohos),
-    ecoli: assayToDisplay(r.ecoli),
+    ecoli: assayToDisplay(r.eColi),
     enterobacterias: assayToDisplay(r.enterobacterias),
-    cTot: assayToDisplay(r.cTot),
+    cTot: assayToDisplay(r.cTotales),
     levaduras: assayToDisplay(r.levaduras),
     sAureus: assayToDisplay(r.sAureus),
-    liberado: r.liberado || "",
+    liberado: r.liberado ? (r.liberadoPor || "LIBERADO") : "",
     fechaLiberacion: r.fechaLiberacion || "",
     analista: r.analista || "",
-    prensaTipo: r.prensaTipo || "standar",
+    tipoPrensa: r.tipoPrensa || "standar",
     observaciones: r.observaciones || "",
   };
 }
@@ -199,13 +201,14 @@ export default function PrensaRegistros() {
       if (seed?.length) {
         setRows(seed);
         safeSetJSON(STORAGE_KEY, seed);
+        const keys = Array.from(new Set(seed.map((r) => monthKey(r.fechaAnalisis)).filter(Boolean))).sort().reverse();
+        if (keys[0]) setMonth(keys[0]);
         return;
       }
     }
     setRows(data);
-    const keys = new Set(data.map((r) => monthKey(r.fechaAnalisis)).filter(Boolean));
-    const sorted = Array.from(keys).sort().reverse();
-    if (sorted[0]) setMonth(sorted[0]);
+    const keys = Array.from(new Set(data.map((r) => monthKey(r.fechaAnalisis)).filter(Boolean))).sort().reverse();
+    if (keys[0]) setMonth(keys[0]);
   }, []);
 
   const persist = useCallback((next: MicroRow[]) => {
@@ -268,16 +271,17 @@ export default function PrensaRegistros() {
       lote: form.codigoBigBag || form.numBigBag,
       rtaw: assayFromInput(form.rtaw),
       mohos: assayFromInput(form.mohos),
-      ecoli: assayFromInput(form.ecoli),
+      eColi: assayFromInput(form.ecoli),
       enterobacterias: assayFromInput(form.enterobacterias),
-      cTot: assayFromInput(form.cTot),
+      cTotales: assayFromInput(form.cTot),
       levaduras: assayFromInput(form.levaduras),
       sAureus: assayFromInput(form.sAureus),
-      liberado: form.liberado.trim(),
+      liberado: Boolean(form.liberado && form.liberado !== "" && form.liberado.toLowerCase() !== "pendiente"),
+      liberadoPor: form.liberado.trim(),
       fechaLiberacion: form.fechaLiberacion,
       analista: form.analista.trim(),
       observaciones: form.observaciones.trim(),
-      prensaTipo: form.prensaTipo,
+      tipoPrensa: form.tipoPrensa,
       codigoBigBag: form.codigoBigBag.trim(),
       numBigBag: form.numBigBag.trim(),
       numPrensa: form.numPrensa.trim(),
@@ -285,6 +289,7 @@ export default function PrensaRegistros() {
       presion: form.presion.trim(),
       bar: form.bar.trim(),
       origen: form.origen.trim(),
+      createdAt: new Date().toISOString(),
     };
     let next: MicroRow[];
     if (editId) {
@@ -381,7 +386,7 @@ export default function PrensaRegistros() {
                 <tr><td colSpan={22} className="px-4 py-10 text-center text-[13px]" style={{ color: "var(--md-on-surface-variant)" }}>Sin registros en este mes</td></tr>
               ) : (
                 filtered.map((r) => {
-                  const tip = TIPO_STYLE[r.prensaTipo || "standar"] || TIPO_STYLE.standar;
+                  const tip = TIPO_STYLE[r.tipoPrensa || "standar"] || TIPO_STYLE.standar;
                   return (
                     <tr key={r.id} className="hover:bg-black/[0.02]">
                       <td className="border border-slate-200/80 px-1.5 py-1.5 whitespace-nowrap">{fmtDate(r.fechaAnalisis)}</td>
@@ -396,16 +401,16 @@ export default function PrensaRegistros() {
                       <td className="border border-slate-200/80 px-1.5 py-1.5">{r.origen || "—"}</td>
                       <td className="border border-slate-200/80 px-1.5 py-1.5 text-right tabular-nums">{assayToDisplay(r.rtaw)}</td>
                       <td className="border border-slate-200/80 px-1.5 py-1.5 text-right tabular-nums">{assayToDisplay(r.mohos)}</td>
-                      <td className="border border-slate-200/80 px-1.5 py-1.5 text-right tabular-nums">{assayToDisplay(r.ecoli)}</td>
+                      <td className="border border-slate-200/80 px-1.5 py-1.5 text-right tabular-nums">{assayToDisplay(r.eColi)}</td>
                       <td className="border border-slate-200/80 px-1.5 py-1.5 text-right tabular-nums">{assayToDisplay(r.enterobacterias)}</td>
-                      <td className="border border-slate-200/80 px-1.5 py-1.5 text-right tabular-nums">{assayToDisplay(r.cTot)}</td>
+                      <td className="border border-slate-200/80 px-1.5 py-1.5 text-right tabular-nums">{assayToDisplay(r.cTotales)}</td>
                       <td className="border border-slate-200/80 px-1.5 py-1.5 text-right tabular-nums">{assayToDisplay(r.levaduras)}</td>
                       <td className="border border-slate-200/80 px-1.5 py-1.5 text-right tabular-nums">{assayToDisplay(r.sAureus)}</td>
-                      <td className="border border-slate-200/80 px-1.5 py-1.5">{r.liberado || "—"}</td>
+                      <td className="border border-slate-200/80 px-1.5 py-1.5">{r.liberado ? (r.liberadoPor || "LIBERADO") : "PEND."}</td>
                       <td className="border border-slate-200/80 px-1.5 py-1.5 whitespace-nowrap">{fmtDate(r.fechaLiberacion)}</td>
                       <td className="border border-slate-200/80 px-1.5 py-1.5">{r.analista || "—"}</td>
                       <td className="border border-slate-200/80 px-1 py-1.5 text-center">
-                        <span className="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold" style={{ background: tip.bg, color: tip.fg }}>{tip.label}</span>
+                        <span className="inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold" style={{ background: tip.bg, color: tip.fg }}>{tip.label}</span>
                       </td>
                       <td className="border border-slate-200/80 px-1 py-1.5">
                         <div className="flex items-center gap-0.5 justify-center">
@@ -423,19 +428,19 @@ export default function PrensaRegistros() {
       </div>
 
       {open && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4" style={{ background: "rgba(0,0,0,0.4)" }}>
-          <div className="w-full sm:max-w-3xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border shadow-xl" style={{ background: "var(--md-surface)", borderColor: "var(--md-outline-variant)" }}>
-            <div className="sticky top-0 flex items-center justify-between px-5 py-4 border-b" style={{ background: "var(--md-surface)", borderColor: "var(--md-outline-variant)" }}>
-              <h2 className="text-[16px] font-semibold">{editId ? "Editar registro" : "Nuevo registro · Prensa"}</h2>
-              <button type="button" onClick={() => setOpen(false)} className="p-2 rounded-full hover:bg-black/5"><X className="w-5 h-5" /></button>
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/45" onClick={() => setOpen(false)}>
+          <div className="w-full sm:max-w-2xl max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border shadow-xl p-4 sm:p-5" style={{ background: "var(--md-surface-container-lowest)" }} onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-[15px] font-semibold">{editId ? "Editar registro" : "Nuevo registro"}</h3>
+              <button type="button" onClick={() => setOpen(false)} className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-[var(--md-surface-container)]" aria-label="Cerrar"><X size={18} /></button>
             </div>
-            <div className="p-5 grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>F. análisis</span><input type="date" value={form.fechaAnalisis} onChange={(e) => setForm((f) => ({ ...f, fechaAnalisis: e.target.value }))} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }} /></label>
               <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>F. producción</span><input type="date" value={form.fechaProduccion} onChange={(e) => setForm((f) => ({ ...f, fechaProduccion: e.target.value }))} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }} /></label>
-              <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>Turno</span><select value={form.turno} onChange={(e) => setForm((f) => ({ ...f, turno: e.target.value as Turno }))} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }}><option value="">—</option><option value="D">Día</option><option value="N">Noche</option></select></label>
-              <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>Código big bag</span><input value={form.codigoBigBag} onChange={(e) => setForm((f) => ({ ...f, codigoBigBag: e.target.value }))} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }} /></label>
-              <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}># big bag</span><input value={form.numBigBag} onChange={(e) => setForm((f) => ({ ...f, numBigBag: e.target.value }))} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }} /></label>
-              <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}># prensa</span><input value={form.numPrensa} onChange={(e) => setForm((f) => ({ ...f, numPrensa: e.target.value }))} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }} /></label>
+              <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>Turno</span><select value={form.turno} onChange={(e) => setForm((f) => ({ ...f, turno: e.target.value as Turno }))} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }}><option value="">—</option><option value="I">I</option><option value="II">II</option><option value="I-II">I-II</option><option value="III">III</option></select></label>
+              <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>Cód. big bag</span><input value={form.codigoBigBag} onChange={(e) => setForm((f) => ({ ...f, codigoBigBag: e.target.value }))} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }} /></label>
+              <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}># Big bag</span><input value={form.numBigBag} onChange={(e) => setForm((f) => ({ ...f, numBigBag: e.target.value }))} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }} /></label>
+              <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}># Prensa</span><input value={form.numPrensa} onChange={(e) => setForm((f) => ({ ...f, numPrensa: e.target.value }))} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }} /></label>
               <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>Tiempo</span><input value={form.tiempo} onChange={(e) => setForm((f) => ({ ...f, tiempo: e.target.value }))} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }} /></label>
               <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>Presión</span><input value={form.presion} onChange={(e) => setForm((f) => ({ ...f, presion: e.target.value }))} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }} /></label>
               <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>Bar</span><input value={form.bar} onChange={(e) => setForm((f) => ({ ...f, bar: e.target.value }))} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }} /></label>
@@ -450,32 +455,29 @@ export default function PrensaRegistros() {
               <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>Liberado</span><input value={form.liberado} onChange={(e) => setForm((f) => ({ ...f, liberado: e.target.value }))} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }} /></label>
               <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>F. liberación</span><input type="date" value={form.fechaLiberacion} onChange={(e) => setForm((f) => ({ ...f, fechaLiberacion: e.target.value }))} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }} /></label>
               <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>Analista</span><input value={form.analista} onChange={(e) => setForm((f) => ({ ...f, analista: e.target.value }))} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }} /></label>
-              <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>Tipo</span><select value={form.prensaTipo} onChange={(e) => setForm((f) => ({ ...f, prensaTipo: e.target.value as PrensaTipo }))} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }}><option value="standar">Standar</option><option value="organico">Orgánico</option><option value="alcalino">Alcalino</option></select></label>
-              <label className="block col-span-2 sm:col-span-3"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>Observaciones</span><input value={form.observaciones} onChange={(e) => setForm((f) => ({ ...f, observaciones: e.target.value }))} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }} /></label>
+              <label className="block"><span className="text-[12px]" style={{ color: "var(--md-on-surface-variant)" }}>Tipo</span><select value={form.tipoPrensa} onChange={(e) => setForm((f) => ({ ...f, tipoPrensa: e.target.value as PrensaTipo }))} className="mt-1 w-full h-10 px-3 rounded-xl border text-[14px]" style={{ borderColor: "var(--md-outline-variant)" }}><option value="standar">Standar</option><option value="organico">Orgánico</option><option value="alcalino">Alcalino</option></select></label>
             </div>
-            <div className="px-5 pb-5 flex justify-end gap-2">
+            <div className="mt-5 flex justify-end gap-2">
               <button type="button" onClick={() => setOpen(false)} className="h-10 px-4 rounded-full text-[13px] font-medium border" style={{ borderColor: "var(--md-outline-variant)" }}>Cancelar</button>
-              <button type="button" onClick={save} className="h-10 px-5 rounded-full text-[13px] font-semibold inline-flex items-center gap-2" style={{ background: "var(--md-primary)", color: "var(--md-on-primary)" }}><Save className="w-4 h-4" /> Guardar</button>
+              <button type="button" onClick={save} className="h-10 px-4 rounded-full text-[13px] font-semibold inline-flex items-center gap-1.5" style={{ background: "var(--md-primary)", color: "var(--md-on-primary)" }}><Save size={16} /> Guardar</button>
             </div>
           </div>
         </div>
       )}
 
       <MicroChartPanel
+        modes={["range", "month"]}
         open={chartOpen}
         onClose={() => setChartOpen(false)}
         title="Prensa · UFC y tendencia"
         rows={rows}
-        defaultRange="month"
-        showRangeOptions
+        defaultMode="month"
         seriesALabel="RTAW"
         seriesBLabel="Mohos"
       />
 
       {toast && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-full text-[13px] font-medium shadow-lg inline-flex items-center gap-2" style={{ background: "var(--md-inverse-surface)", color: "var(--md-inverse-on-surface)" }}>
-          <CheckCircle2 className="w-4 h-4" /> {toast}
-        </div>
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-full text-[13px] font-medium shadow-lg" style={{ background: "var(--md-inverse-surface)", color: "var(--md-inverse-on-surface)" }}>{toast}</div>
       )}
     </div>
   );
