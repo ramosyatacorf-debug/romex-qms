@@ -76,7 +76,8 @@ export function seedPrensa(): MicroRow[] {
   return samples.map((s) =>
     row({
       ...base,
-      ...s,
+      fechaAnalisis: s.fechaAnalisis || "",
+      fechaProduccion: s.fechaProduccion || "",
       turno: (s.turno as MicroRow["turno"]) || "I",
       tipoPrensa: (s.tipoPrensa as MicroRow["tipoPrensa"]) || "standar",
       parrilla: String(s.numBigBag || ""),
@@ -84,6 +85,13 @@ export function seedPrensa(): MicroRow[] {
       rtaw: num(s.rtawN),
       mohos: num(s.mohosN),
       fechaLiberacion: s.fechaLiberacion || "",
+      codigoBigBag: s.codigoBigBag,
+      numBigBag: s.numBigBag,
+      numPrensa: s.numPrensa,
+      tiempo: s.tiempo,
+      presion: s.presion,
+      bar: s.bar,
+      origen: s.origen,
     })
   );
 }
