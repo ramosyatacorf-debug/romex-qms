@@ -1,1 +1,1 @@
-PLACEHOLDER_USE_ARTIFACTS
+see artifacts/GuiasManager.tsx - content too large for single tool payload; user should copy from project artifacts
