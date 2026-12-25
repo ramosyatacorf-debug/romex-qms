@@ -21,6 +21,7 @@ import {
   FlaskConical,
   LayoutGrid,
   LayoutDashboard,
+  Layers,
   Beaker,
   Leaf,
   Gauge,
@@ -112,6 +113,9 @@ function GuideNavInner({ collapsed }: { collapsed: boolean }) {
       </NavLink>
       <NavLink href="/dashboard/guias?vista=buscar" active={vista === "buscar"} collapsed={collapsed} icon={<Search size={17} className="shrink-0" />}>
         Buscar
+      </NavLink>
+      <NavLink href="/dashboard/guias?vista=compilados" active={vista === "compilados"} collapsed={collapsed} icon={<Layers size={17} className="shrink-0" />}>
+        Compilados
       </NavLink>
       <div className="pt-2">
         <NavLink href="/dashboard" active={false} collapsed={collapsed} icon={<LayoutDashboard size={17} className="shrink-0" />}>
